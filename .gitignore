@@ -1,0 +1,39 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime state
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+state/
+artifacts/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# H-04: local state of the Claude + MCP quick-start (saf-hubspot-emulator seed)
+.saf-demo/
+
+# H-05: reports and run state of the Claude end-to-end suite
+.claude-e2e/

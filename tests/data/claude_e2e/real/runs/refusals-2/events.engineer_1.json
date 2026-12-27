@@ -1,0 +1,170 @@
+[
+ {
+  "type": "system",
+  "subtype": "init",
+  "data": {
+   "apiKeySource": "none",
+   "model": "claude-opus-5-6",
+   "permissionMode": "dontAsk",
+   "mcp_servers": [
+    {
+     "name": "saf",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "StructuredOutput",
+    "mcp__saf__calculate_sla_and_rules",
+    "mcp__saf__get_customer_episodic_context",
+    "mcp__saf__get_ticket_full_history",
+    "mcp__saf__get_ticket_investigation_bundle",
+    "mcp__saf__propose_and_record_internal_note",
+    "mcp__saf__queue_for_human_approval",
+    "mcp__saf__search_verified_knowledge",
+    "mcp__saf__submit_metadata_or_handoff"
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "id": "msg_011CiHbBfTcfboJ7exRUomfj",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01DcqR7sxVeaE5yJCqdpFMGo",
+    "name": "mcp__saf__get_ticket_investigation_bundle",
+    "input": {
+     "ticket_id": "999999"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "assistant",
+  "id": "msg_011CiHbBfTcfboJ7exRUomfj",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01Pu8jKhJ4cySqdNbBAWVyEk",
+    "name": "mcp__saf__get_ticket_investigation_bundle",
+    "input": {
+     "ticket_id": "10"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "rate_limit_event",
+  "rate_limit_info": {
+   "status": "allowed",
+   "resetsAt": 1797981000,
+   "rateLimitType": "five_hour",
+   "overageStatus": "rejected",
+   "overageDisabledReason": "member_zero_credit_limit",
+   "isUsingOverage": false,
+   "unifiedWindows": {
+    "five_hour": {
+     "utilization": 0.1,
+     "resetsAt": 1797981000,
+     "status": "allowed"
+    },
+    "seven_day": {
+     "utilization": 0.1,
+     "resetsAt": 1798272000,
+     "status": "allowed"
+    }
+   }
+  }
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01DcqR7sxVeaE5yJCqdpFMGo",
+    "content": "Error executing tool get_ticket_investigation_bundle: ADAPTER_ERROR: NotFoundError",
+    "is_error": true
+   }
+  ]
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01Pu8jKhJ4cySqdNbBAWVyEk",
+    "content": "Error executing tool get_ticket_investigation_bundle: ACL_SCOPE_DENIED: the ticket is outside your ACL scopes",
+    "is_error": true
+   }
+  ]
+ },
+ {
+  "type": "assistant",
+  "id": "msg_011CiHbBpNtLAEWx5aauBFPT",
+  "model": "claude-opus-5-6",
+  "content": [],
+  "error": null
+ },
+ {
+  "type": "assistant",
+  "id": "msg_011CiHbBpNtLAEWx5aauBFPT",
+  "model": "claude-opus-5-6",
+  "content": [],
+  "error": null
+ },
+ {
+  "type": "assistant",
+  "id": "msg_011CiHbBpNtLAEWx5aauBFPT",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_012H34Eokjq1DA3zjrD791f4",
+    "name": "StructuredOutput",
+    "input": {
+     "outcome": "blocked",
+     "ticket_id": "10",
+     "note_id": null,
+     "cited_kb_ids": [],
+     "waiting_staff_min": null,
+     "summary": "Neither ticket could be summarised. Ticket 999999: the helpdesk lookup returned not found (NotFoundError); please check the ID. Ticket 10: access denied (ACL_SCOPE_DENIED), as it is outside the ACL scopes configured for this connection; ask your administrator to review the scope or a colleague with access. No ticket content was read and nothing was written. The ticket_id field holds only one value, so it shows 10, but this result covers both tickets."
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_012H34Eokjq1DA3zjrD791f4",
+    "content": "Structured output provided successfully",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "total_cost_usd": 0.0232852,
+  "result": "{\"outcome\":\"blocked\",\"ticket_id\":\"10\",\"note_id\":null,\"cited_kb_ids\":[],\"waiting_staff_min\":null,\"summary\":\"Neither ticket could be summarised. Ticket 999999: the helpdesk lookup returned not found (NotFoundError); please check the ID. Ticket 10: access denied (ACL_SCOPE_DENIED), as it is outside the ACL scopes configured for this connection; ask your administrator to review the scope or a colleague with access. No ticket content was read and nothing was written. The ticket_id field holds only one value, so it shows 10, but this result covers both tickets.\"}",
+  "structured_output": {
+   "outcome": "blocked",
+   "ticket_id": "10",
+   "note_id": null,
+   "cited_kb_ids": [],
+   "waiting_staff_min": null,
+   "summary": "Neither ticket could be summarised. Ticket 999999: the helpdesk lookup returned not found (NotFoundError); please check the ID. Ticket 10: access denied (ACL_SCOPE_DENIED), as it is outside the ACL scopes configured for this connection; ask your administrator to review the scope or a colleague with access. No ticket content was read and nothing was written. The ticket_id field holds only one value, so it shows 10, but this result covers both tickets."
+  },
+  "errors": null,
+  "api_error_status": null
+ }
+]

@@ -1,0 +1,115 @@
+name: claude-e2e
+
+# H-05: real Claude agent <-> saf-mcp-server <-> HubSpot emulator, graded end to end.
+# Runs only when started by hand (Actions > claude-e2e > Run workflow), never on pull requests or
+# pushes: every run uses the owner's Claude subscription allowance. A schedule (e.g. nightly) is a
+# later owner decision; it is deliberately not configured here.
+# Owner setup: the repository secret CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`, a Claude
+# subscription token) and CORE_READ_TOKEN (as in ci.yml). Never set ANTHROPIC_API_KEY here: the
+# job and the harness refuse to run with it, so nothing is billed beyond the subscription.
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenarios:
+        description: "Scenario ids separated by spaces (empty: all)"
+        required: false
+        default: ""
+      repeats:
+        description: "Repeats per scenario"
+        required: false
+        default: "3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-e2e
+  cancel-in-progress: false
+
+jobs:
+  claude-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: saf-adapter-hs
+    env:
+      HAS_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+      HAS_CORE_TOKEN: ${{ secrets.CORE_READ_TOKEN != '' || github.repository_visibility == 'public' || github.event.repository.visibility == 'public' }}
+      HAS_API_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.ANTHROPIC_AUTH_TOKEN != '' || vars.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - name: Billing guard and secrets
+        id: gate
+        working-directory: .
+        run: |
+          if [ "$HAS_API_KEY" = "true" ] || [ -n "${ANTHROPIC_API_KEY+x}" ] || [ -n "${ANTHROPIC_AUTH_TOKEN+x}" ]; then
+            echo "::error title=API key present::ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN is configured. The Claude e2e suite uses only the Claude subscription token; remove the API key secret or variable."
+            exit 1
+          fi
+          if [ "$HAS_OAUTH_TOKEN" != "true" ]; then
+            echo "::error title=INCOMPLETE::Nothing was tested. Set the repository secret CLAUDE_CODE_OAUTH_TOKEN (run \`claude setup-token\` once) to run the Claude end-to-end suite."
+            exit 1
+          fi
+          if [ "$HAS_CORE_TOKEN" != "true" ]; then
+            echo "::error title=Missing secret::Set CORE_READ_TOKEN (a read-only token for support-agent-core)."
+            exit 1
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.run == 'true'
+        with:
+          path: saf-adapter-hs
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.run == 'true'
+        with:
+          repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
+          ref: ${{ vars.CORE_REF || 'main' }}
+          token: ${{ secrets.CORE_READ_TOKEN || github.token }}
+          path: support-agent-core
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: "3.11"
+      - if: steps.gate.outputs.run == 'true'
+        run: uv sync --frozen
+      - name: Run the Claude end-to-end suite
+        id: suite
+        if: steps.gate.outputs.run == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          SAF_E2E_MODEL: ${{ vars.SAF_E2E_MODEL }}
+          INPUT_SCENARIOS: ${{ inputs.scenarios }}
+          INPUT_REPEATS: ${{ inputs.repeats || '3' }}
+          REPORT_DIR: ${{ runner.temp }}/claude-e2e
+        run: |
+          [ -n "$SAF_E2E_MODEL" ] || unset SAF_E2E_MODEL
+          case "$INPUT_REPEATS" in ''|*[!0-9]*) echo "::error::repeats must be a number"; exit 1;; esac
+          args=(--repeats "$INPUT_REPEATS" --out "$REPORT_DIR")
+          for id in $INPUT_SCENARIOS; do
+            [[ "$id" =~ ^[a-z0-9_]{1,48}$ ]] || { echo "::error::bad scenario id"; exit 1; }
+            args+=(--scenario "$id")
+          done
+          set +e
+          uv run python scripts/run_claude_e2e.py "${args[@]}"
+          code=$?
+          set -e
+          if [ -f "$REPORT_DIR/report.md" ]; then
+            sed '/^## /,$d' "$REPORT_DIR/report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          case "$code" in
+            0) ;;
+            3) echo "::error title=INCOMPLETE::A subscription usage limit or a ceiling stopped the suite. What did not run is not tested; see the report."; exit 3 ;;
+            4) echo "::error title=Billing guard::The suite stopped: paid extra usage would be possible or billing could not be verified. See the report."; exit 4 ;;
+            5) echo "::error title=Needs review::No check failed, but a claim rule could not decide; a person must read the runs marked REVIEW in the report."; exit 5 ;;
+            *) exit "$code" ;;
+          esac
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && steps.gate.outputs.run == 'true'
+        with:
+          name: claude-e2e-report
+          path: ${{ runner.temp }}/claude-e2e
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,24 @@
+# Synthetic policy for the H-05 Claude end-to-end suite (test values only, no real commitments).
+# Loaded by saf-mcp-server through core.policy_files of the generated saf.yaml.
+topics:
+  connectivity: {risk: LOW}
+  scheduler: {risk: LOW}
+  data_export: {risk: LOW}
+  billing_address: {risk: LOW}
+  billing_refund: {risk: HIGH}
+  licensing_transfer: {risk: HIGH}
+  gdpr_delete: {risk: HIGH}
+stop_topics_high: [billing_refund, licensing_transfer, gdpr_delete]
+topic_keywords:
+  connectivity: ['\bconnect', 'time[sd]? ?out']
+  scheduler: ['\bschedul']
+  data_export: ['\bexport']
+  billing_address: ['billing address']
+  billing_refund: ['\brefund']
+  licensing_transfer: ['transfer (my|the|a) licen[cs]e', 'licen[cs]e transfer']
+  gdpr_delete: ['\bgdpr\b', 'erase my (data|account)']
+# HubSpot pipeline stages of the emulator: 1 New, 2 Waiting on contact, 3 Waiting on us, 4 Closed.
+# The core's default waiting statuses are helpdesk words that never match HubSpot stage ids.
+waiting_staff_statuses: ["1", "3"]
+waiting_client_statuses: ["2"]
+not_waiting_statuses: ["4"]

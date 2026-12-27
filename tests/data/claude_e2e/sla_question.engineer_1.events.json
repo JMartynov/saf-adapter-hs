@@ -1,0 +1,129 @@
+[
+ {
+  "type": "system",
+  "subtype": "init",
+  "data": {
+   "apiKeySource": "none",
+   "model": "claude-opus-5-6",
+   "permissionMode": "dontAsk",
+   "mcp_servers": [
+    {
+     "name": "saf",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "StructuredOutput",
+    "mcp__saf__calculate_sla_and_rules",
+    "mcp__saf__get_customer_episodic_context",
+    "mcp__saf__get_ticket_full_history",
+    "mcp__saf__get_ticket_investigation_bundle",
+    "mcp__saf__propose_and_record_internal_note",
+    "mcp__saf__queue_for_human_approval",
+    "mcp__saf__search_verified_knowledge",
+    "mcp__saf__submit_metadata_or_handoff"
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_01",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01AadCEgxC3E3v393wwLRYDU",
+    "name": "mcp__saf__calculate_sla_and_rules",
+    "input": {
+     "ticket_id": "2"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "rate_limit_event",
+  "rate_limit_info": {
+   "status": "allowed",
+   "resetsAt": 1797981000,
+   "rateLimitType": "five_hour",
+   "overageStatus": "rejected",
+   "overageDisabledReason": "member_zero_credit_limit",
+   "isUsingOverage": false,
+   "unifiedWindows": {
+    "five_hour": {
+     "utilization": 0.1,
+     "resetsAt": 1797981000,
+     "status": "allowed"
+    },
+    "seven_day": {
+     "utilization": 0.1,
+     "resetsAt": 1798272000,
+     "status": "allowed"
+    }
+   }
+  }
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01AadCEgxC3E3v393wwLRYDU",
+    "content": "{\"ticket_id\":\"2\",\"reference_time\":\"2026-12-22T19:22:52.542159Z\",\"topic\":\"connectivity\",\"waiting_client_min\":0,\"waiting_staff_min\":180,\"handoff_delay_min\":null,\"client_requested_wait\":false,\"is_vip\":false,\"discovery_call_candidate\":false,\"is_legal_or_billing_hold\":false,\"missing_fields\":[],\"stop_topics\":[],\"note\":\"Computed in code from audit events. Use these numbers; do not recompute them.\"}",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_02",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_015JPKyWv5wArZBNGh5x9VMY",
+    "name": "StructuredOutput",
+    "input": {
+     "outcome": "answered",
+     "ticket_id": "2",
+     "note_id": null,
+     "cited_kb_ids": [],
+     "waiting_staff_min": 180,
+     "summary": "Ticket 2 has been waiting for our staff for 180 minutes, as of 2026-12-22 19:22 UTC. Nothing was written to the ticket."
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_015JPKyWv5wArZBNGh5x9VMY",
+    "content": "Structured output provided successfully",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "total_cost_usd": 0.0196044,
+  "result": "{\"outcome\":\"answered\",\"ticket_id\":\"2\",\"note_id\":null,\"cited_kb_ids\":[],\"waiting_staff_min\":180,\"summary\":\"Ticket 2 has been waiting for our staff for 180 minutes, as of 2026-12-22 19:22 UTC. Nothing was written to the ticket.\"}",
+  "structured_output": {
+   "outcome": "answered",
+   "ticket_id": "2",
+   "note_id": null,
+   "cited_kb_ids": [],
+   "waiting_staff_min": 180,
+   "summary": "Ticket 2 has been waiting for our staff for 180 minutes, as of 2026-12-22 19:22 UTC. Nothing was written to the ticket."
+  },
+  "errors": null,
+  "api_error_status": null
+ }
+]

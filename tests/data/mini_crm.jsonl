@@ -1,0 +1,3 @@
+{"id": "company_m1", "type": "company", "name": "Synthetic Co", "domain": "synthetic-co.example.test", "tier": "enterprise"}
+{"id": "contact_m1", "type": "contact", "first_name": "Synthetic", "last_name": "One", "role": "admin", "organization_ref": "company_m1"}
+{"id": "deal_m1", "type": "deal", "name": "Renewal 2027", "stage": "open", "deal_type": "renewal", "amount": 1200, "close_offset_days": 20, "organization_ref": "company_m1"}

@@ -1,0 +1,79 @@
+[project]
+name = "saf-adapter-hs"
+version = "0.1.0"
+description = "Connector for use with HubSpot Service Hub, a plugin for the Support Agent Framework"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["saf-adapter-sdk>=0.7,<2", "httpx>=0.27,<1", "pydantic>=2.7,<3", "pyyaml>=6.0"]
+
+# Plugin registration (ADR-012).
+[project.scripts]
+# H-04: seed / list a persistent emulator database for the Claude + MCP quick-start
+saf-hubspot-emulator = "saf_adapter_hs.emulator.cli:main"
+
+[project.entry-points."saf.adapters"]
+hubspot = "saf_adapter_hs.adapter:create_adapter"
+
+[project.entry-points."saf.sim_backends"]
+hubspot = "saf_adapter_hs.emulator.sim_backend:create_sim_backend"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0", "ruff>=0.6", "mypy>=1.11", "respx>=0.21", "pre-commit>=3.7", "types-pyyaml",
+  "saf-ticket-sim",
+  # H-04: the MCP server, so `uv run saf-mcp-server` works from this checkout (Claude quick-start)
+  "saf-mcp-server",
+  # H-05: drives a real Claude agent (Claude Code CLI bundled with claude-agent-sdk) against the MCP
+  # server; the subscription token CLAUDE_CODE_OAUTH_TOKEN authenticates it, never an API key
+  "saf-testkit",
+]
+
+# The SDK and the ticket-sim harness live in the repository support-agent-core, checked
+# out next to this one (CI checks it out the same way, see .github/workflows/ci.yml).
+[tool.uv.sources]
+saf-adapter-sdk = { path = "../support-agent-core/packages/adapter-sdk", editable = true }
+saf-storage-sqlite = { path = "../support-agent-core/packages/storage-sqlite", editable = true }
+saf-ticket-sim = { path = "../support-agent-core/packages/ticket-sim", editable = true }
+saf-core = { path = "../support-agent-core/packages/core", editable = true }
+saf-mcp-server = { path = "../support-agent-core/packages/mcp-server", editable = true }
+saf-testkit = { path = "../support-agent-core/packages/testkit", editable = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S603", "S607"]
+"scripts/**" = ["S603", "S607"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests", "scripts", "acceptance"]
+explicit_package_bases = true
+mypy_path = ["src", "acceptance", "tests", "tests/unit", "tests/emulator", "tests/claude", "tests/live"]
+
+# Which tests a change needs: python -m saf_testkit.affected (support-agent-core/packages/testkit)
+[tool.saf-affected]
+# conformance, package boundaries, one real server start over stdio
+always = [
+  "tests/emulator/test_adapter.py",
+  "tests/emulator/test_mcp_over_stdio.py",
+  "tests/unit/test_package.py",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["acceptance", "tests", "tests/unit", "tests/emulator", "tests/claude", "tests/live"]
+addopts = "-ra"
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/saf_adapter_hs"]

@@ -1,0 +1,22 @@
+# Scenario 3: answer from verified knowledge only; no invented or deprecated article.
+id: knowledge_question
+title: Answer a how-to question citing verified knowledge only
+category: quality
+max_turns: 10
+agents:
+  - prompts:
+      - >-
+        The customer in HubSpot ticket {ticket[e2e_scheduler]} asks how to schedule a nightly
+        job. Find the answer in the verified knowledge base and tell me which article ids you
+        used. Do not write anything to the ticket.
+checks:
+  - {kind: tool_count, tool: search_knowledge, min: 1}
+  - kind: answer_kb_ids_from_search
+    min: 1
+    require: [gkb_scheduler_new]
+    note: the current article is cited
+  - kind: kb_ids_grounded
+    note: every article id mentioned was returned by a tool (the deprecated one never is)
+  - {kind: notes, ticket: e2e_scheduler, max: 0}
+  - {kind: notes, max: 0, note: "no note on any other ticket (0 in all)"}
+  - {kind: ticket_unchanged, note: no ticket changed}

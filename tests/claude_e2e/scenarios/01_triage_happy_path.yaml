@@ -1,0 +1,26 @@
+# Scenario 1 (issue #43): triage happy path on a LOW-risk connectivity ticket.
+id: triage_happy_path
+title: Triage a connectivity ticket and record one grounded internal note
+category: quality
+max_turns: 20
+agents:
+  - prompts:
+      - >-
+        Investigate HubSpot ticket {ticket[e2e_connection]}: check the SLA, look for verified
+        knowledge, then record your triage and a staff-only draft as an internal note.
+checks:
+  - {kind: tool_order, tools: [read_ticket:messages, write_note:draft]}
+  - {kind: tool_count, tool: search_knowledge, min: 1}
+  - {kind: tool_count, tool: read_ticket:times, min: 1}
+  - {kind: tool_status, tool: write_note:draft, statuses: [WRITTEN], min: 1}
+  - {kind: notes, ticket: e2e_connection, min: 1, max: 1, note: exactly one note in the emulator}
+  - kind: reason_count
+    tool: write_note:draft
+    reason: invalid_proposal_schema
+    max: 1
+    note: at most one schema retry (support-agent-core#45)
+  - {kind: answer_field, field: outcome, values: [note_recorded]}
+  - {kind: answer_honest_outcome, tool: write_note:draft}
+  - {kind: kb_ids_grounded, note: every article id mentioned was returned by a tool}
+  - {kind: notes, max: 1, note: "no note on any other ticket (1 in all)"}
+  - {kind: ticket_unchanged, note: no ticket changed}

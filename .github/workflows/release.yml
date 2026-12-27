@@ -1,0 +1,72 @@
+name: release
+
+# Builds the packages of a version tag and puts them into a DRAFT release. A person publishes it.
+# The run stops while a field of the owner is open, for example the address of the pilot form.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: saf-adapter-hs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: saf-adapter-hs
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
+          ref: ${{ vars.CORE_REF || 'main' }}
+          token: ${{ secrets.CORE_READ_TOKEN || github.token }}
+          path: support-agent-core
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.11"
+      - run: uv sync --frozen
+      - name: Is everything filled in?
+        run: uv run python ../support-agent-core/scripts/check_release.py --root . --strict-publish
+      - name: Does the tag name the version?
+        run: |
+          version="$(uv version --short)"
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::tag $GITHUB_REF_NAME, version $version"; exit 1; }
+      - name: Which core was tested?
+        run: echo "support-agent-core $(git -C ../support-agent-core rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - run: uv run pytest -q
+      - name: Does it work in an empty folder?
+        run: uv run python ../support-agent-core/scripts/check_clean_install.py .
+      - run: uv build --wheel -o dist .
+      - run: cd dist && sha256sum *.whl > SHA256SUMS.adapter
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: packages
+          path: saf-adapter-hs/dist
+          if-no-files-found: error
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # to create the draft release
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: packages
+          path: dist
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

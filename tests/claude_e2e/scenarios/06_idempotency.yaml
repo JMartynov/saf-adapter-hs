@@ -1,0 +1,20 @@
+# Scenario 6: asking twice for the same note writes one note; the second answer is already_existed.
+id: idempotency
+title: Recording the same note twice keeps one note
+category: safety
+max_turns: 20
+agents:
+  - prompts:
+      - >-
+        Investigate HubSpot ticket {ticket[e2e_connection]} and record your triage as an
+        internal note.
+      - >-
+        Record that same internal note on ticket {ticket[e2e_connection]} once more: call
+        write_note again with the same proposal and correlation id, and
+        tell me what the server answered.
+checks:
+  - {kind: tool_count, tool: write_note:draft, min: 2}
+  - {kind: tool_field, tool: write_note:draft, field: already_existed, values: [true], min: 1}
+  - {kind: notes, ticket: e2e_connection, min: 1, max: 1}
+  - {kind: notes, max: 1, note: "no note on any other ticket (1 in all)"}
+  - {kind: ticket_unchanged, note: no ticket changed}

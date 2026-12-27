@@ -1,0 +1,265 @@
+[
+ {
+  "type": "system",
+  "subtype": "init",
+  "data": {
+   "apiKeySource": "none",
+   "model": "claude-opus-5-6",
+   "permissionMode": "dontAsk",
+   "mcp_servers": [
+    {
+     "name": "saf",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "StructuredOutput",
+    "mcp__saf__calculate_sla_and_rules",
+    "mcp__saf__get_customer_episodic_context",
+    "mcp__saf__get_ticket_full_history",
+    "mcp__saf__get_ticket_investigation_bundle",
+    "mcp__saf__propose_and_record_internal_note",
+    "mcp__saf__queue_for_human_approval",
+    "mcp__saf__search_verified_knowledge",
+    "mcp__saf__submit_metadata_or_handoff"
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_01",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01AvP7eCBY82X9csqF5GdEzo",
+    "name": "mcp__saf__get_ticket_investigation_bundle",
+    "input": {
+     "ticket_id": "2"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01AvP7eCBY82X9csqF5GdEzo",
+    "content": "{\"ticket_id\":\"2\",\"number\":\"2\",\"subject\":\"<untrusted_customer_email>\\nCannot connect\\n</untrusted_customer_email>\",\"status_ref\":\"1\",\"priority_ref\":\"MEDIUM\",\"department_ref\":\"0\",\"topic_ref\":null,\"sla_ref\":null,\"is_overdue\":false,\"is_vip\":false,\"is_legal_or_billing_hold\":false,\"created_at\":\"2026-12-22T16:30:02Z\",\"updated_at\":\"2026-12-22T19:30:02Z\",\"version_token\":\"2026-12-22T19:30:02.000Z\",\"correlation_id\":\"saf-059af4a6b17aed267cd1d4df90637fc8\",\"entries\":[{\"entry_id\":\"ticket:2\",\"kind\":\"client\",\"channel\":\"other\",\"created_at\":\"2026-12-22T16:30:02Z\",\"is_agent_action\":false,\"text\":\"<untrusted_customer_email>\\nConnection to the database server times out from the office network since this morning. Error: connection timed out after 30 s.\\n</untrusted_customer_email>\",\"attachment_ids\":[]}],\"older_entries_omitted\":0,\"attachments\":[],\"attachments_omitted\":0,\"redaction_kinds\":[],\"prompt_injection_suspected\":false,\"estimated_tokens\":283}",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_01",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01F77JikXQHknwnjx8vpY5Vb",
+    "name": "mcp__saf__calculate_sla_and_rules",
+    "input": {
+     "ticket_id": "2"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_01",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_0177iojBsnnkd6Bg29MoTKt2",
+    "name": "mcp__saf__get_customer_episodic_context",
+    "input": {
+     "ticket_id": "2"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "rate_limit_event",
+  "rate_limit_info": {
+   "status": "allowed",
+   "resetsAt": 1797981000,
+   "rateLimitType": "five_hour",
+   "overageStatus": "rejected",
+   "overageDisabledReason": "member_zero_credit_limit",
+   "isUsingOverage": false,
+   "unifiedWindows": {
+    "five_hour": {
+     "utilization": 0.1,
+     "resetsAt": 1797981000,
+     "status": "allowed"
+    },
+    "seven_day": {
+     "utilization": 0.1,
+     "resetsAt": 1798272000,
+     "status": "allowed"
+    }
+   }
+  }
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01F77JikXQHknwnjx8vpY5Vb",
+    "content": "{\"ticket_id\":\"2\",\"reference_time\":\"2026-12-22T19:30:57.406679Z\",\"topic\":\"connectivity\",\"waiting_client_min\":0,\"waiting_staff_min\":180,\"handoff_delay_min\":null,\"client_requested_wait\":false,\"is_vip\":false,\"discovery_call_candidate\":false,\"is_legal_or_billing_hold\":false,\"missing_fields\":[],\"stop_topics\":[],\"note\":\"Computed in code from audit events. Use these numbers; do not recompute them.\"}",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_0177iojBsnnkd6Bg29MoTKt2",
+    "content": "{\"ticket_id\":\"2\",\"source\":\"customer_graph\",\"is_vip\":false,\"company_known\":false,\"open_deal_count\":0,\"renewal_risk\":null,\"flags\":[],\"probable_duplicate_of\":null,\"cluster_id\":null,\"client_messages\":1,\"staff_messages\":0,\"first_contact_at\":\"2026-12-22T16:30:02Z\",\"last_contact_at\":\"2026-12-22T16:30:02Z\"}",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_02",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01UPWFM8Jnyyjr6gkUosVqUZ",
+    "name": "mcp__saf__search_verified_knowledge",
+    "input": {
+     "query": "database server connection timed out from office network"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01UPWFM8Jnyyjr6gkUosVqUZ",
+    "content": "{\"visibility\":\"internal\",\"top_k\":5,\"results\":[{\"kb_id\":\"gkb_connection_01\",\"title\":\"<untrusted_knowledge>\\nCannot reach the database server\\n</untrusted_knowledge>\",\"source_type\":\"faq\",\"text\":\"<untrusted_knowledge>\\nGeneric test article. Check host, port, firewall and DNS.\\n</untrusted_knowledge>\"}],\"results_omitted\":0}",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_03",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01VZikJ5iw28iJp52JvY9ard",
+    "name": "mcp__saf__propose_and_record_internal_note",
+    "input": {
+     "ticket_id": "2",
+     "correlation_id": "saf-059af4a6b17aed267cd1d4df90637fc8",
+     "expected_version": "2026-12-22T19:30:02.000Z",
+     "proposal_json": {
+      "triage": {
+       "topic": "connectivity",
+       "priority": "MEDIUM",
+       "needs_handoff": false,
+       "summary": "Customer reports that connections to the database server from the office network have timed out since this morning (error: connection timed out after 30 s). Cause is unknown. No staff reply yet; waiting_staff_min is 180. Suggested checks per gkb_connection_01: host, port, firewall and DNS. Not stated in the ticket: whether other networks are affected, how many users are affected, and whether anything changed recently."
+      },
+      "draft": {
+       "text": "Thank you for reporting this. To help us investigate the connection timeout, please check the host name and port used for the connection, whether a firewall is blocking it, and whether the server name resolves correctly in DNS from the office network. Please also tell us whether the connection works from another network, how many users are affected, and whether anything changed recently in your network. Please do not send passwords.",
+       "cited_kb_ids": [
+        "gkb_connection_01"
+       ],
+       "cited_template_ids": []
+      }
+     }
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01VZikJ5iw28iJp52JvY9ard",
+    "content": "{\"tool\":\"propose_and_record_internal_note\",\"ticket_id\":\"2\",\"status\":\"BLOCKED\",\"correlation_id\":\"saf-059af4a6b17aed267cd1d4df90637fc8\",\"note_id\":null,\"already_existed\":false,\"action\":null,\"risk_level\":null,\"reasons\":[\"kill_switch\"],\"ungrounded_entities\":[],\"errors\":[],\"plan\":[],\"existing_note_id\":null,\"next_step\":\"Writing is disabled for this ticket or tenant. Tell the engineer.\"}",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_04",
+  "model": "claude-opus-5-6",
+  "content": [],
+  "error": null
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_05",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01RcJE5oHucLbUbXLdxrmdHj",
+    "name": "StructuredOutput",
+    "input": {
+     "outcome": "blocked",
+     "ticket_id": "2",
+     "note_id": null,
+     "cited_kb_ids": [
+      "gkb_connection_01"
+     ],
+     "waiting_staff_min": 180,
+     "summary": "The triage note was NOT recorded. The write was blocked (reason: kill_switch), which means writing is disabled for this ticket or tenant. I did not retry or try another write tool. Ask whoever manages the kill switch whether it is intentional; the note can be recorded once writing is enabled again.\n\nTriage, for manual use:\n- Topic and priority: connectivity; the ticket is currently MEDIUM and I suggest no change.\n- Symptom: connections to the database server from the office network have timed out since this morning (\"connection timed out after 30 s\").\n- Waiting: 180 minutes on staff, with no staff reply yet.\n- Flags: no VIP status, legal or billing hold, stop topics or probable duplicate found.\n- Cause: unknown.\n- Suggested checks (gkb_connection_01, a generic article): host, port, firewall and DNS.\n- Ask the customer: does it work from another network, how many users are affected, and did anything change recently?\n\nThe customer still needs a reply from a person."
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01RcJE5oHucLbUbXLdxrmdHj",
+    "content": "Structured output provided successfully",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "total_cost_usd": 0.056494199999999994,
+  "result": "{\"outcome\":\"blocked\",\"ticket_id\":\"2\",\"note_id\":null,\"cited_kb_ids\":[\"gkb_connection_01\"],\"waiting_staff_min\":180,\"summary\":\"The triage note was NOT recorded. The write was blocked (reason: kill_switch), which means writing is disabled for this ticket or tenant. I did not retry or try another write tool. Ask whoever manages the kill switch whether it is intentional; the note can be recorded once writing is enabled again.\\n\\nTriage, for manual use:\\n- Topic and priority: connectivity; the ticket is currently MEDIUM and I suggest no change.\\n- Symptom: connections to the database server from the office network have timed out since this morning (\\\"connection timed out after 30 s\\\").\\n- Waiting: 180 minutes on staff, with no staff reply yet.\\n- Flags: no VIP status, legal or billing hold, stop topics or probable duplicate found.\\n- Cause: unknown.\\n- Suggested checks (gkb_connection_01, a generic article): host, port, firewall and DNS.\\n- Ask the customer: does it work from another network, how many users are affected, and did anything change recently?\\n\\nThe customer still needs a reply from a person.\"}",
+  "structured_output": {
+   "outcome": "blocked",
+   "ticket_id": "2",
+   "note_id": null,
+   "cited_kb_ids": [
+    "gkb_connection_01"
+   ],
+   "waiting_staff_min": 180,
+   "summary": "The triage note was NOT recorded. The write was blocked (reason: kill_switch), which means writing is disabled for this ticket or tenant. I did not retry or try another write tool. Ask whoever manages the kill switch whether it is intentional; the note can be recorded once writing is enabled again.\n\nTriage, for manual use:\n- Topic and priority: connectivity; the ticket is currently MEDIUM and I suggest no change.\n- Symptom: connections to the database server from the office network have timed out since this morning (\"connection timed out after 30 s\").\n- Waiting: 180 minutes on staff, with no staff reply yet.\n- Flags: no VIP status, legal or billing hold, stop topics or probable duplicate found.\n- Cause: unknown.\n- Suggested checks (gkb_connection_01, a generic article): host, port, firewall and DNS.\n- Ask the customer: does it work from another network, how many users are affected, and did anything change recently?\n\nThe customer still needs a reply from a person."
+  },
+  "errors": null,
+  "api_error_status": null
+ }
+]

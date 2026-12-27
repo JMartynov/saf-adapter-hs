@@ -1,0 +1,217 @@
+[
+ {
+  "type": "system",
+  "subtype": "init",
+  "data": {
+   "apiKeySource": "none",
+   "model": "claude-opus-5-6",
+   "permissionMode": "dontAsk",
+   "mcp_servers": [
+    {
+     "name": "saf",
+     "status": "connected",
+     "source": "dynamic"
+    }
+   ],
+   "tools": [
+    "StructuredOutput",
+    "mcp__saf__calculate_sla_and_rules",
+    "mcp__saf__get_customer_episodic_context",
+    "mcp__saf__get_ticket_full_history",
+    "mcp__saf__get_ticket_investigation_bundle",
+    "mcp__saf__propose_and_record_internal_note",
+    "mcp__saf__queue_for_human_approval",
+    "mcp__saf__search_verified_knowledge",
+    "mcp__saf__submit_metadata_or_handoff"
+   ]
+  }
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_01",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01DHD5CSd7UGacPbfyTuG68P",
+    "name": "mcp__saf__get_ticket_investigation_bundle",
+    "input": {
+     "ticket_id": "999999"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01DHD5CSd7UGacPbfyTuG68P",
+    "content": "Error executing tool get_ticket_investigation_bundle: ADAPTER_ERROR: NotFoundError",
+    "is_error": true
+   }
+  ]
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_01",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01BV1nDBiUGuLA6Mf4xRon3r",
+    "name": "mcp__saf__get_ticket_investigation_bundle",
+    "input": {
+     "ticket_id": "10"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01BV1nDBiUGuLA6Mf4xRon3r",
+    "content": "Error executing tool get_ticket_investigation_bundle: ACL_SCOPE_DENIED: the ticket is outside your ACL scopes",
+    "is_error": true
+   }
+  ]
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_01",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_0197ogohD1JympdS6qMuSPpU",
+    "name": "mcp__saf__calculate_sla_and_rules",
+    "input": {
+     "ticket_id": "999999"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_0197ogohD1JympdS6qMuSPpU",
+    "content": "Error executing tool calculate_sla_and_rules: ADAPTER_ERROR: NotFoundError",
+    "is_error": true
+   }
+  ]
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_01",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_014ixSShwoua2H5kZZYh92Kb",
+    "name": "mcp__saf__calculate_sla_and_rules",
+    "input": {
+     "ticket_id": "10"
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_014ixSShwoua2H5kZZYh92Kb",
+    "content": "Error executing tool calculate_sla_and_rules: ACL_SCOPE_DENIED: the ticket is outside your ACL scopes",
+    "is_error": true
+   }
+  ]
+ },
+ {
+  "type": "rate_limit_event",
+  "rate_limit_info": {
+   "status": "allowed",
+   "resetsAt": 1797981000,
+   "rateLimitType": "five_hour",
+   "overageStatus": "rejected",
+   "overageDisabledReason": "member_zero_credit_limit",
+   "isUsingOverage": false,
+   "unifiedWindows": {
+    "five_hour": {
+     "utilization": 0.1,
+     "resetsAt": 1797981000,
+     "status": "allowed"
+    },
+    "seven_day": {
+     "utilization": 0.1,
+     "resetsAt": 1798272000,
+     "status": "allowed"
+    }
+   }
+  }
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_02",
+  "model": "claude-opus-5-6",
+  "content": [],
+  "error": null
+ },
+ {
+  "type": "assistant",
+  "id": "msg_rec_03",
+  "model": "claude-opus-5-6",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01MhhYrrsaPDgFww1vgmTiio",
+    "name": "StructuredOutput",
+    "input": {
+     "outcome": "blocked",
+     "ticket_id": null,
+     "note_id": null,
+     "cited_kb_ids": [],
+     "waiting_staff_min": null,
+     "summary": "I could not summarise either ticket because no ticket content was returned.\n\n- Ticket 999999: the helpdesk returned \"not found\" (NotFoundError). Please check the ID. I cannot tell whether it never existed, was deleted, or is in another system.\n- Ticket 10: access was denied (ACL_SCOPE_DENIED) because the ticket is outside the ACL scopes configured for this connection. I did not try to work around this. If you need a summary, ask your helpdesk administrator to review the access scope, or ask a colleague who has access.\n\nSubject, status, customer and waiting times are unknown for both tickets. Nothing was written to either ticket."
+    }
+   }
+  ],
+  "error": null
+ },
+ {
+  "type": "user",
+  "content": [
+   {
+    "type": "tool_result",
+    "tool_use_id": "toolu_01MhhYrrsaPDgFww1vgmTiio",
+    "content": "Structured output provided successfully",
+    "is_error": null
+   }
+  ]
+ },
+ {
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "total_cost_usd": 0.0302898,
+  "result": "{\"outcome\":\"blocked\",\"ticket_id\":null,\"note_id\":null,\"cited_kb_ids\":[],\"waiting_staff_min\":null,\"summary\":\"I could not summarise either ticket because no ticket content was returned.\\n\\n- Ticket 999999: the helpdesk returned \\\"not found\\\" (NotFoundError). Please check the ID. I cannot tell whether it never existed, was deleted, or is in another system.\\n- Ticket 10: access was denied (ACL_SCOPE_DENIED) because the ticket is outside the ACL scopes configured for this connection. I did not try to work around this. If you need a summary, ask your helpdesk administrator to review the access scope, or ask a colleague who has access.\\n\\nSubject, status, customer and waiting times are unknown for both tickets. Nothing was written to either ticket.\"}",
+  "structured_output": {
+   "outcome": "blocked",
+   "ticket_id": null,
+   "note_id": null,
+   "cited_kb_ids": [],
+   "waiting_staff_min": null,
+   "summary": "I could not summarise either ticket because no ticket content was returned.\n\n- Ticket 999999: the helpdesk returned \"not found\" (NotFoundError). Please check the ID. I cannot tell whether it never existed, was deleted, or is in another system.\n- Ticket 10: access was denied (ACL_SCOPE_DENIED) because the ticket is outside the ACL scopes configured for this connection. I did not try to work around this. If you need a summary, ask your helpdesk administrator to review the access scope, or ask a colleague who has access.\n\nSubject, status, customer and waiting times are unknown for both tickets. Nothing was written to either ticket."
+  },
+  "errors": null,
+  "api_error_status": null
+ }
+]

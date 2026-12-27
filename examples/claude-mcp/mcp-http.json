@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "support-agent-hubspot-emulator-http": {
+      "type": "http",
+      "url": "http://127.0.0.1:8765/mcp",
+      "headers": {
+        "Authorization": "Bearer ${SAF_MCP_TOKEN}"
+      }
+    }
+  }
+}

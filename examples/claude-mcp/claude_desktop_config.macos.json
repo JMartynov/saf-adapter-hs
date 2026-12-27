@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "support-agent-hubspot-emulator": {
+      "command": "REPLACE_WITH_PATH_TO_uv",
+      "args": [
+        "run",
+        "--directory",
+        "REPLACE_WITH_ABSOLUTE_PATH_TO/saf-adapter-hs",
+        "saf-mcp-server",
+        "--transport",
+        "stdio",
+        "--config",
+        ".saf-demo/saf.yaml"
+      ]
+    }
+  }
+}
