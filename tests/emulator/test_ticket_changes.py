@@ -36,7 +36,7 @@ def ask(folder: Path, *calls: tuple[str, dict[str, Any]]) -> list[dict[str, Any]
                 result = await client.call_tool(*steps.request(step, given))
                 assert not result.is_error, result.content
                 found.append(steps.answer(step, result.structured_content or {}))
-        await backend.adapter.aclose()  # type: ignore[attr-defined]
+        await backend.adapter.aclose()
         return found
 
     return asyncio.run(run())

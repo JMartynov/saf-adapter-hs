@@ -14,7 +14,7 @@ from saf_adapter_hs import mapper
 from saf_adapter_hs.emulator.conversations import FORM
 
 LOG = b"2026-12-26 ERROR TEST_ connection timed out\n"
-ON = {
+ON: dict[str, Any] = {
     "conversations_enabled": True,
     "attachment_names_enabled": True,
     "attachment_downloads_enabled": True,
