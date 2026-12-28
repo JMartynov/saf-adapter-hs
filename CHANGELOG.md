@@ -7,3 +7,5 @@
   `docs/release-a-picture.md` in support-agent-core).
 - A ticket with a legal or billing hold is shown as held when it is read, too, and gets a warning instead of a draft note
   (`customer_replies.hold_property`).
+- A reply is still possible after HubSpot has merged the customer's contact with another one. Before, it was refused with
+  `recipient_not_ticket_contact`.

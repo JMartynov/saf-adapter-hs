@@ -143,6 +143,8 @@ class HubSpotEmulator:
         self, portal_id: str = "1000001", db_path: Path | None = None, faults: Iterable[str] = ()
     ) -> None:
         self.portal_id = portal_id
+        #: Contact -> the merged one that took its place.
+        self.merged: dict[int, int] = {}
         self.db = sqlite3.connect(
             str(db_path) if db_path else ":memory:", isolation_level=None, check_same_thread=False
         )
@@ -295,11 +297,25 @@ class HubSpotEmulator:
         row = self.db.execute(
             "SELECT id, type, properties, created_ms, updated_ms, archived FROM objects "
             "WHERE id = ?",
-            (object_id,),
+            (self.merged.get(object_id, object_id),),
         ).fetchone()
         if row is None or row[5] or (kind is not None and row[1] != kind):
             raise KeyError(object_id)
         return tuple(row)
+
+    def merge_contacts(self, first: int, second: int) -> int:
+        """Like HubSpot (seen on a test portal, 2026-12-28): the merged contact gets a new id, the
+        tickets name it, and the old ids lead to it. Conversations keep the old id."""
+        merged = self.create("contacts", self._properties(second) | self._properties(first))
+        for old in (first, second):
+            self.merged[old] = merged
+            for side in ("from", "to"):
+                self.db.execute(
+                    f"UPDATE OR IGNORE assoc SET {side}_id = ? "  # noqa: S608 - fixed names
+                    f"WHERE {side}_id = ? AND {side}_type = 'contacts'",
+                    (merged, old),
+                )
+        return merged
 
     def exists(self, kind: str, object_id: int) -> bool:
         try:

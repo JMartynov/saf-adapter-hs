@@ -389,6 +389,29 @@ def test_h07_tc_67_thread_of_another_contact() -> None:
     assert b.reason(b.context) == "recipient_not_ticket_contact"
 
 
+@pytest.mark.parametrize("channel", [LIVE_CHAT, EMAIL])
+def test_after_hubspot_has_merged_the_contact_the_reply_still_reaches_it(channel: str) -> None:
+    b = make(channel=channel)
+    emulator = b.inbox.emulator
+    old = int(b.inbox._thread(b.thread)[1]["associatedContactId"])
+    other = emulator.create("contacts", {"firstname": "Alex"})
+    merged = emulator.merge_contacts(old, other)
+    assert merged not in (old, other)
+    assert b.inbox._thread(b.thread)[1]["associatedContactId"] == str(old)
+    b.send(b.request())
+    assert b.inbox.texts(b.thread) == [TEXT]
+
+
+def test_a_merged_contact_of_another_ticket_gets_no_reply() -> None:
+    b = make()
+    emulator = b.inbox.emulator
+    strangers = [emulator.create("contacts", {"firstname": name}) for name in ("Kim", "Sam")]
+    emulator.merge_contacts(*strangers)
+    b.inbox.update_thread(b.thread, associatedContactId=str(strangers[0]))
+    b.inbox.receive(b.thread, "Hello from somebody else")
+    assert b.reason(b.context) == "recipient_not_ticket_contact"
+
+
 def _outgoing(b: Bench, actor: str) -> None:
     extra = {"direction": "OUTGOING", "senders": [{"actorId": actor}]}
     b.inbox.receive(b.thread, TEXT, **extra)
