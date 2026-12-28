@@ -286,11 +286,24 @@ class ConversationReplies:
     ) -> Recipient:
         """The writer of the newest customer message, if that is the ticket's own contact."""
         recipient = Recipient.of(str(thread.get("associatedContactId") or ""), incoming)
-        if recipient.contact_id not in mapper.associated_ids(ticket, "contacts"):
+        contacts = mapper.associated_ids(ticket, "contacts")
+        known = recipient.contact_id in contacts
+        if not known and await self._merged_into(recipient.contact_id) not in contacts:
             raise ReplyNotPossibleError("recipient_not_ticket_contact")
         if not await self._is_contact(recipient):
             raise ReplyNotPossibleError("recipient_not_ticket_contact")
         return recipient
+
+    async def _merged_into(self, contact_id: str) -> str:
+        """The id that this contact has now. After HubSpot has merged two contacts, the ticket names
+        the new one, but the conversation still the old one; HubSpot answers for the old id with the
+        merged contact."""
+        try:
+            path = f"/crm/v3/objects/contacts/{quote(contact_id, safe='')}"
+            data = await self._client.read("GET", path) if contact_id else {}
+        except NotFoundError:
+            return ""
+        return str(data.get("id") or "")
 
     async def _is_contact(self, recipient: Recipient) -> bool:
         if recipient.kind != "HS_EMAIL_ADDRESS":
