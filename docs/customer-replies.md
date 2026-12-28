@@ -152,8 +152,9 @@ Limits:
   paid plan does this automatically was not checked.
 - **The customer must have left an e-mail address.** Without it there is no contact, and a reply is refused with
   `recipient_not_ticket_contact`. If the address came after the ticket was made, add the contact to the ticket.
-- If the address belongs to a contact that is already there, HubSpot merges the two. Replies to the older conversations
-  still work: the connector looks up which contact the old one has become.
+- If the address belongs to a contact that is already there, HubSpot merges the two. Messages
+  written before that can still be answered: the connector looks up which contact the old one has become. Not checked:
+  a customer who goes on writing in the same chat after the merge.
 - Not checked: whether HubSpot also sends an e-mail to a customer who has left, chatbots, Facebook Messenger, pictures and
   large files in the chat, and two employees who answer at the same time.
 
