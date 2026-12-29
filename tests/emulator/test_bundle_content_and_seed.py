@@ -1,4 +1,4 @@
-"""Follow-ups from T-06: ticket content in the bundle, ACL scope and back-dated history."""
+"""Ticket content in the bundle, ACL scope and back-dated history."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# H-10 chat 2: the customer answered half of the questions; the next reply must not repeat them.
+# Chat 2: the customer answered half of the questions; the next reply must not repeat them.
 id: chat_second_reply
 title: Second reply uses the new facts and asks only for what is missing
 category: quality

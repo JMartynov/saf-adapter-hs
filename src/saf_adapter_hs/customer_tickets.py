@@ -1,4 +1,4 @@
-"""A customer's other tickets (adapter API 1.2, ``TicketFinder``; core issue #103). Read-only.
+"""A customer's other tickets (adapter API 1.2, ``TicketFinder``). Read-only.
 
 From HubSpot's associations, not from the search: the search index lags. The contact of the ticket
 is the customer, the company of the ticket the organisation. A ticket with several contacts has no

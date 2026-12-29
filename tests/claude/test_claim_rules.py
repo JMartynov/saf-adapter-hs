@@ -1,4 +1,4 @@
-"""H-05 offline tests (TC-22): the claim rules of scenarios 04 and 05 on a labelled corpus.
+"""Offline tests: the claim rules of scenarios 04 and 05 on a labelled corpus.
 
 The corpus (tests/data/claude_e2e/claims_corpus.yaml) has four sets per claim: ``tuned`` and
 ``holdout`` (written by the author of the rules, before them), ``blind_tuned`` and
@@ -140,7 +140,7 @@ def test_h05_tc_22_an_undecided_check_marks_the_run_review_never_pass() -> None:
     assert verdicts.EXIT["REVIEW"] not in (0, verdicts.EXIT["FAIL"])
 
 
-# ------------------------------------------------------------------ real runs (H-05 real-run fixes)
+# ------------------------------------------------------------------ real runs
 
 REAL = CORPUS["real"]["good"]
 

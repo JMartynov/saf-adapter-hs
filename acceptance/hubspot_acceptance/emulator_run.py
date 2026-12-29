@@ -39,7 +39,7 @@ NOTES_PER_SESSION = 4
 PLAN_SUFFIX = ".plan"
 EMAIL_CHANNEL = "1002"
 CHAT_CHANNEL = "1000"
-#: Stages in which nobody waits, when the adapter's stage policy names none (before adapter #43).
+#: Stages in which nobody waits, when the adapter's stage policy names none (an older adapter).
 NOT_WAITING = (customer_files.CLOSED_STAGE, "closed", "resolved", "archived")
 #: The only environment the reply commands get (no token, key or other secret of this process).
 CHILD_ENV = ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "HOME", "USERPROFILE", "LANG")
@@ -166,8 +166,8 @@ class HubSpotEmulatorRun:
     def _stage_policy(self) -> Path:
         """Who a ticket waits for in each stage of the emulator's pipeline, as the seed CLI of
         saf-adapter-hs writes it (its ``STAGE_POLICY``), first in the list so that the policies
-        after it win. Without it no stage is named, and core #114 says "unknown" for every
-        waiting time. An adapter before #43 has no stage in which nobody waits: then the closed
+        after it win. Without it no stage is named, and the core says "unknown" for every
+        waiting time. An older adapter has no stage in which nobody waits: then the closed
         stage and the core's defaults are added."""
         policy = dict(self.bridge.chat_stages.STAGE_POLICY)
         policy.setdefault("not_waiting_statuses", [*NOT_WAITING])
@@ -193,7 +193,7 @@ class HubSpotEmulatorRun:
         return Path(launch.config)
 
     def allow_only(self, tickets: Iterable[str]) -> None:
-        """The servers that start from now on open only these tickets (core #66): both
+        """The servers that start from now on open only these tickets: both
         configurations get the list. Call it before every session, when the tickets exist."""
         for path in (self.config, self.chat_config):
             assert path is not None
@@ -441,7 +441,7 @@ class HubSpotEmulatorRun:
         """Tells the cleanup which notes the MCP server wrote (their markers, from its database),
         after the note ids are in the manifest: without them a note the agent wrote is not
         proven as the run's own and is kept. A server database that cannot be read keeps those
-        notes (the cleanup reports them); an adapter before #43 cannot be told."""
+        notes (the cleanup reports them); an older adapter cannot be told."""
         tell = getattr(run, "server_wrote", None)
         if tell is None:
             return

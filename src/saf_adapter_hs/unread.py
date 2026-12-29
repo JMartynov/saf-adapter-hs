@@ -1,4 +1,4 @@
-"""What to tell the engineer about a conversation that this connector does not read (issue #51).
+"""What to tell the engineer about a conversation that this connector does not read.
 The right to read tickets is enough to notice one."""
 
 from __future__ import annotations

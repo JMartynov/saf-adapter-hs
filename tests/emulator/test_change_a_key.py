@@ -1,4 +1,4 @@
-"""Core #262: part B of the core's practice sheet (docs/runbook-practice.md), change a key.
+"""Part B of the core's practice sheet (docs/runbook-practice.md), change a key.
 
 The emulator plays the portal. Live mode, configuration file, environment variable, MCP server and
 database are the real ones; a "restart" is a new server object on the same database.

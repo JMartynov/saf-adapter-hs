@@ -1,4 +1,4 @@
-"""H-03: the smoke tests with the real H-05 driver, the real Claude Code CLI and the real MCP
+"""The smoke tests with the real driver, the real Claude Code CLI and the real MCP
 server, against a fake Messages API on 127.0.0.1. No model is called and no token is read."""
 
 from __future__ import annotations
@@ -132,7 +132,7 @@ def test_all_with_claude_on_the_emulator(install: Install, out: Output) -> None:
     assert "PASS  workflow / cleanup" in text
     assert [x for x in text.splitlines() if x.startswith("SKIP")] == [
         "SKIP  connection / key and portal id are set: the emulator needs no key",
-        "SKIP  workflow / reply to the customer: needs H-07; not tested",
+        "SKIP  workflow / reply to the customer: no such step yet; not tested",
     ]
     assert FAKE_TOKEN not in text + sent
 

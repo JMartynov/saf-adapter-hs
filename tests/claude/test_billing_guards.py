@@ -1,4 +1,4 @@
-"""H-05 offline tests: the no-extra-payment guards and the suite loop that obeys them."""
+"""Offline tests: the no-extra-payment guards and the suite loop that obeys them."""
 
 from __future__ import annotations
 

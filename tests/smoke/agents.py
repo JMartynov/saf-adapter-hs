@@ -1,6 +1,7 @@
 """Who works on the ticket: the scripted stand-in, or Claude (claude.py).
 
-There is one Claude driver in this repository, the H-05 one, with its paid-usage guards.
+There is one Claude driver in this repository, that of the end-to-end suite,
+with its paid-usage guards.
 """
 
 from __future__ import annotations

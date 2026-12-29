@@ -1,4 +1,4 @@
-"""Customer replies through the HubSpot Conversations API (H-07, core ADR-013).
+"""Customer replies through the HubSpot Conversations API (core ADR-013).
 
 A reply goes only into an *existing* conversation thread of the ticket (form, chat or e-mail
 intake). A ticket without one is refused with ``no_thread``: logging an e-mail on the ticket would

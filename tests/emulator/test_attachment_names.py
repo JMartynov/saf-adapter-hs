@@ -1,4 +1,4 @@
-"""H-10: names, sizes and types of a ticket's attachments in the bundle; no file is downloaded."""
+"""Names, sizes and types of a ticket's attachments in the bundle; no file is downloaded."""
 
 from __future__ import annotations
 
@@ -166,7 +166,7 @@ def test_a_long_file_name_is_left_out_and_kept_for_the_rules(
 
 @pytest.mark.parametrize("value", ["4111 1111 1111 1111", "jane.doe@" + "example.test"])
 def test_a_file_name_shows_no_part_of_a_value(value: str) -> None:
-    """Issue 48: the core masks whole values only, so each name is shown whole or not at all."""
+    """The core masks whole values only, so each name is shown whole or not at all."""
     for lead in range(120 - len(value) - 5, 122):
         w = wire(attachment_names_enabled=True)
         name = "n" * lead + f" {value}.png"

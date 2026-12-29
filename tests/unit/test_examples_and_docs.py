@@ -1,4 +1,4 @@
-"""H-04: ready-to-copy Claude configs and docs stay valid (H04-TC-11…14)."""
+"""Ready-to-copy Claude configs and docs stay valid."""
 
 from __future__ import annotations
 

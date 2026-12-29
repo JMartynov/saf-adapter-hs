@@ -1,4 +1,4 @@
-"""A ``TicketQuery`` as the filters of HubSpot's search API (H-17)."""
+"""A ``TicketQuery`` as the filters of HubSpot's search API."""
 
 from __future__ import annotations
 

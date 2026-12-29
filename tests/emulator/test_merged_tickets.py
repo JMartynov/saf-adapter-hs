@@ -1,4 +1,4 @@
-"""Core issue #159: merged tickets, and how many people get a public reply."""
+"""Merged tickets, and how many people get a public reply."""
 
 from __future__ import annotations
 

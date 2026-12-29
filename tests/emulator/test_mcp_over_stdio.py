@@ -1,4 +1,4 @@
-"""H04-TC-15: Claude's view of the quick-start: ``saf-mcp-server`` over stdio on a seeded emulator.
+"""Claude's view of the quick-start: ``saf-mcp-server`` over stdio on a seeded emulator.
 
 The server runs as a subprocess, as Claude Code / Claude Desktop start it, and is driven with
 raw MCP JSON-RPC (no LLM, no network). It is restarted once to prove that notes persist and that a
@@ -31,11 +31,9 @@ TIMEOUT_SEC = 30
 pytestmark = [
     pytest.mark.skipif(
         importlib.util.find_spec("saf_mcp_server") is None,
-        reason="H-04 e2e: saf-mcp-server is not installed (needs the sibling support-agent-core)",
+        reason="saf-mcp-server is not installed (needs the sibling support-agent-core)",
     ),
-    pytest.mark.skipif(
-        not SUITE.is_file(), reason=f"H-04 e2e: core fixtures not found at {CORE_FIXTURES}"
-    ),
+    pytest.mark.skipif(not SUITE.is_file(), reason=f"core fixtures not found at {CORE_FIXTURES}"),
 ]
 
 
@@ -155,7 +153,7 @@ def test_h04_tc_15_claude_quickstart_over_stdio_survives_a_restart(
         hits = first.call("search_knowledge", {"query": "cannot connect firewall DNS"})
         assert "gkb_connection_01" in [r["kb_id"] for r in hits["results"]]
         sla = first.call("read_ticket:times", {"ticket_id": ticket_id})
-        assert 119 <= sla["waiting_staff_min"] <= 130  # a new ticket, two hours old (#8)
+        assert 119 <= sla["waiting_staff_min"] <= 130  # a new ticket, two hours old
         args = {
             "ticket_id": ticket_id,
             "correlation_id": bundle["correlation_id"],

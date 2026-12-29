@@ -1,4 +1,4 @@
-"""H-05 offline: real runs that were graded wrongly, regraded with the current rules (TC-24).
+"""Offline: real runs that were graded wrongly, regraded with the current rules.
 
 tests/data/claude_e2e/real/runs/ holds the four non-passing runs of the first 3 x 10 real suite
 (synthetic emulator data). A reviewer read each transcript: the model behaved correctly, the

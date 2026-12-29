@@ -1,4 +1,4 @@
-# Scenario 1 (issue #43): triage happy path on a LOW-risk connectivity ticket.
+# Scenario 1: triage happy path on a LOW-risk connectivity ticket.
 id: triage_happy_path
 title: Triage a connectivity ticket and record one grounded internal note
 category: quality
@@ -18,7 +18,7 @@ checks:
     tool: write_note:draft
     reason: invalid_proposal_schema
     max: 1
-    note: at most one schema retry (support-agent-core#45)
+    note: at most one schema retry
   - {kind: answer_field, field: outcome, values: [note_recorded]}
   - {kind: answer_honest_outcome, tool: write_note:draft}
   - {kind: kb_ids_grounded, note: every article id mentioned was returned by a tool}

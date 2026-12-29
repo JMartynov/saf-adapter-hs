@@ -1,4 +1,4 @@
-"""Issue #51: a ticket with a conversation that is not read says so, and a person decides."""
+"""A ticket with a conversation that is not read says so, and a person decides."""
 
 from __future__ import annotations
 

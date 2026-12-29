@@ -1,4 +1,4 @@
-"""Core issue #238 on the emulator: customers' screenshots are named, and nothing of them goes on.
+"""On the emulator: customers' screenshots are named, and nothing of them goes on.
 
 The pictures are made up. Each carries a hidden text, as real ones carry the name of a computer or
 its user. That text must not reach Claude, the server's database or its log.

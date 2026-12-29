@@ -1,4 +1,4 @@
-"""H-03: companies that HubSpot or a person adds for the test contact."""
+"""Companies that HubSpot or a person adds for the test contact."""
 
 from __future__ import annotations
 

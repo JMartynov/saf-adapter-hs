@@ -50,7 +50,7 @@ class Ownership:
 
     def wrote(self, note: NoteView) -> bool:
         """The run's own marker, or one that the MCP server gives a note on the run's tickets; with
-        a suffix only if the server's own database listed exactly this marker (issue #40)."""
+        a suffix only if the server's own database listed exactly this marker."""
         marker, record = note.correlation_id, self.record
         if marker == note_marker(record.run_id) or marker in record.markers:
             return True

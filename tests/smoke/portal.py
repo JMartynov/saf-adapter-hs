@@ -1,4 +1,4 @@
-"""HubSpot calls of the smoke tests, all through the sim backend's guarded client (FR-05-05).
+"""HubSpot calls of the smoke tests, all through the sim backend's guarded client.
 
 No request of any kind leaves before ``SandboxGuard`` accepted the portal. Creates are sent once;
 deletes are idempotent and may be repeated.

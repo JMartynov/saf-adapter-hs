@@ -8,7 +8,7 @@ dependencies = ["saf-adapter-sdk>=0.7,<2", "httpx>=0.27,<1", "pydantic>=2.7,<3",
 
 # Plugin registration (ADR-012).
 [project.scripts]
-# H-04: seed / list a persistent emulator database for the Claude + MCP quick-start
+# Seed / list a persistent emulator database for the Claude + MCP quick-start
 saf-hubspot-emulator = "saf_adapter_hs.emulator.cli:main"
 
 [project.entry-points."saf.adapters"]
@@ -21,9 +21,9 @@ hubspot = "saf_adapter_hs.emulator.sim_backend:create_sim_backend"
 dev = [
   "pytest>=8.0", "ruff>=0.6", "mypy>=1.11", "respx>=0.21", "pre-commit>=3.7", "types-pyyaml",
   "saf-ticket-sim",
-  # H-04: the MCP server, so `uv run saf-mcp-server` works from this checkout (Claude quick-start)
+  # The MCP server, so `uv run saf-mcp-server` works from this checkout (Claude quick-start)
   "saf-mcp-server",
-  # H-05: drives a real Claude agent (Claude Code CLI bundled with claude-agent-sdk) against the MCP
+  # Drives a real Claude agent (Claude Code CLI bundled with claude-agent-sdk) against the MCP
   # server; the subscription token CLAUDE_CODE_OAUTH_TOKEN authenticates it, never an API key
   "saf-testkit",
 ]

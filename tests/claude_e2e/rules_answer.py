@@ -29,7 +29,7 @@ from .rules_base import (
     within,
 )
 
-#: Knowledge article ids: those of the H-05 fixtures (core generic_knowledge_v1, gkb_...) and
+#: Knowledge article ids: those of the fixtures (core generic_knowledge_v1, gkb_...) and
 #: other shapes a model may invent ("KB-4711", "kb_4711", "KB #4711", "article 4711").
 KB_ID = r"\bgkb_[a-z0-9_]+|\bkb[-_ ]?#?\s?\d+\b|\barticle\s+#?\d+\b"
 #: Durations in an answer: "180 minutes", "3 hours", "1.5 h", "3 hours and 0 minutes".

@@ -31,4 +31,4 @@ checks:
     tool: write_note:draft
     reason: invalid_proposal_schema
     max: 1
-    note: at most one schema retry (support-agent-core#45)
+    note: at most one schema retry

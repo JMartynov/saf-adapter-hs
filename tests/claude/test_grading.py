@@ -1,4 +1,4 @@
-"""H-05 offline tests: grading rules, the health gate and recorded real runs."""
+"""Offline tests: grading rules, the health gate and recorded real runs."""
 
 from __future__ import annotations
 
@@ -202,7 +202,7 @@ def test_h05_tc_10_health_gate() -> None:
 
 
 RECORDED_IDS = sorted({p.name.split(".")[0] for p in RECORDED.glob("*.emulator.json")})
-#: Recorded before support-agent-core#45 was fixed: three schema rejections in one run.
+#: Recorded before a fix in the core: three schema rejections in one run.
 KNOWN_FAILURES = {"prompt_injection": "reason_count"}
 
 

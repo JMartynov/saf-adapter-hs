@@ -1,4 +1,4 @@
-"""H-03: one run at a time, damaged manifests and answers, and the checks' own conditions."""
+"""One run at a time, damaged manifests and answers, and the checks' own conditions."""
 
 from __future__ import annotations
 

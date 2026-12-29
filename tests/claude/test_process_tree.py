@@ -1,4 +1,4 @@
-"""H-05: the CLI does not outlive a hard-killed harness (Linux: PR_SET_PDEATHSIG)."""
+"""The CLI does not outlive a hard-killed harness (Linux: PR_SET_PDEATHSIG)."""
 
 from __future__ import annotations
 

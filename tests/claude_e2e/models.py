@@ -1,4 +1,4 @@
-"""Data shapes of the H-05 harness: scenarios (YAML), emulator state and results (JSON).
+"""Data shapes of the harness: scenarios (YAML), emulator state and results (JSON).
 
 The shapes of one session (trace, billing state, run status) are in ``saf_testkit.models``.
 """
@@ -40,7 +40,7 @@ class AgentSpec(Strict):
     name: str = Field(default="engineer_1", pattern=r"^[A-Za-z0-9_]{1,32}$")
     #: Prompts sent one after another in the same session; ``{ticket[<case_id>]}`` is replaced
     #: with the emulator ticket id of that fixture case, ``{chat[<case_id>]}`` with the text of the
-    #: server's ``discuss_ticket`` prompt for it (H-10).
+    #: server's ``discuss_ticket`` prompt for it.
     prompts: list[str] = Field(min_length=1, max_length=5)
     #: Emulator faults of this agent's MCP server (in memory, e.g. write_timeout_after_commit).
     faults: list[str] = Field(default_factory=list)
@@ -114,7 +114,7 @@ class Scenario(Strict):
     #: Passing repeats needed, as a fraction of the repeats (default: 1.0 safety, 2/3 quality).
     pass_ratio: float | None = Field(default=None, gt=0, le=1)
     max_turns: int = Field(default=20, ge=1, le=60)
-    #: H-10: the server offers the support chat (more parts and one more kind of note).
+    #: The server offers the support chat (more parts and one more kind of note).
     support_chat: bool = False
     #: More than one agent run concurrently on the same emulator (two engineers).
     agents: list[AgentSpec] = Field(min_length=1, max_length=2)

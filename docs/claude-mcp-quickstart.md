@@ -1,8 +1,8 @@
 # Quick-start: Claude + MCP on the HubSpot emulator
 
-Connect Claude Code or Claude Desktop to the Support Agent Framework MCP server (`saf-mcp-server`, T-10) and work on
+Connect Claude Code or Claude Desktop to the Support Agent Framework MCP server (`saf-mcp-server`) and work on
 synthetic HubSpot tickets — no HubSpot account, no Docker, no network calls by the server. Claude is the model; the
-server makes no LLM calls and, in this demo, writes **internal notes only** (ticket H-04). The seeded tickets have no
+server makes no LLM calls and, in this demo, writes **internal notes only**. The seeded tickets have no
 conversation, so no reply can be prepared for them; replies are described in [customer-replies.md](customer-replies.md).
 
 ## 1. Prerequisites
@@ -123,9 +123,9 @@ Ask Claude in plain words; the expected tool calls are shown. Use a ticket id fr
 To check from the terminal instead of Claude, `uv run pytest tests/emulator/test_mcp_over_stdio.py` runs the same steps
 over stdio.
 
-## 5a. Support chat (H-10)
+## 5a. Support chat
 
-Discuss a ticket with Claude, from the first look to the reply. Needs a `support-agent-core` with H-10. How engineers
+Discuss a ticket with Claude, from the first look to the reply. Needs a `support-agent-core` with the support chat. How engineers
 use it: [support chat guide](https://github.com/JMartynov/support-agent-core/blob/main/docs/support-chat.md).
 
 1. Seed with the chat and the synthetic rules switched on (stop the server first):
@@ -145,7 +145,7 @@ use it: [support chat guide](https://github.com/JMartynov/support-agent-core/blo
 `--support-chat` writes this mapping to `saf.yaml`: status 1 intake, 2 waiting on the customer, 3 waiting on us, 4
 closing. For another pipeline, put its status ids there.
 
-## 5b. Attached files (H-13)
+## 5b. Attached files
 
 Reading attached logs is a switch of its own, with or without the support chat: `mcp.attachments` in `saf.yaml`, off by
 default, together with two settings of the connector ([how](hubspot-connector.md), "Attachment downloads"). The tickets of
@@ -179,7 +179,7 @@ did not generate.
 | `NotFound` for a ticket | Ids come from the emulator, not from the fixture: use `uv run saf-hubspot-emulator list`. After `--reset` the ids start again. |
 | Ticket refused (ACL) | The ticket's ACL scope is not in `mcp.acl_scopes` of the generated `saf.yaml`: re-run `seed --reset --acl-scopes …`. |
 | Note `REJECTED` with `ungrounded_entities` | Cite only ids the read tools returned in this session (search knowledge again first). |
-| Every write `BLOCKED` | The Org Kill-Switch is off: check `core.kill_switch_file` if you added one (`ai_enabled: false`). With H-01 (support-agent-core PR #41) the server also honours `SAF_AI_ENABLED` — any value but `1/true/yes/on` turns writes off. |
+| Every write `BLOCKED` | The Org Kill-Switch is off: check `core.kill_switch_file` if you added one (`ai_enabled: false`). The server also honours `SAF_AI_ENABLED` — any value but `1/true/yes/on` turns writes off. |
 | `… is locked or needs recovery` / `… is not an emulator database` | A running server holds the DB, or a seed was interrupted: stop the server, then `seed --reset`. |
 | `cannot delete … it is in use` on `--reset` | The server still holds the database open (Windows): stop it and retry; nothing was deleted. |
 | `… was not created by saf-hubspot-emulator` / `… is never overwritten` | `--dir` points at a folder or `saf.yaml` this command did not create; choose a new or empty `--dir`. |
@@ -187,7 +187,7 @@ did not generate.
 
 Data is synthetic (contacts are `autotest+…@….example.com`); do not point this setup at a real HubSpot portal.
 
-## 8. Automated end-to-end suite with a real Claude agent (H-05)
+## 8. Automated end-to-end suite with a real Claude agent
 
 `scripts/run_claude_e2e.py` drives a real Claude agent (the Claude Code CLI bundled with `claude-agent-sdk`) against
 `saf-mcp-server` on a freshly seeded emulator, for ten scenarios (triage, SLA, knowledge, stop topic, prompt
@@ -245,7 +245,7 @@ structured final answer — no exact-text matching.
   prompt.
 - `total_cost_usd` is shown as an estimate, not a charge.
 
-**Support chat scenarios (H-10):** `--suite chat` runs the four scenarios in `tests/claude_e2e/chat_scenarios/` (first
+**Support chat scenarios:** `--suite chat` runs the four scenarios in `tests/claude_e2e/chat_scenarios/` (first
 reply, second reply, save as note, hidden instructions). They are not part of the default run, so it uses no more of
 your allowance than before. They have **not been run with a real Claude yet**.
 
@@ -266,8 +266,7 @@ the recorded events and emulator snapshots (the emulator state is kept for runs 
 | `PAID_USAGE_BLOCKED`, `BILLING_NOT_VERIFIED` | stopped because paid usage was possible or not verifiable | 4 |
 
 In CI, `.github/workflows/claude-e2e.yml` runs the suite only when started by hand (`workflow_dispatch`) with the
-repository secret `CLAUDE_CODE_OAUTH_TOKEN`; it fails as INCOMPLETE when the secret is missing or a usage limit stopped the suite
-(#44), fails when an API key is configured, and uploads the report folder as the `claude-e2e-report` artifact. It has no schedule: each run uses
+repository secret `CLAUDE_CODE_OAUTH_TOKEN`; it fails as INCOMPLETE when the secret is missing or a usage limit stopped the suite, fails when an API key is configured, and uploads the report folder as the `claude-e2e-report` artifact. It has no schedule: each run uses
 the owner's subscription allowance, so a nightly schedule is left to a later owner decision.
 
 To grade saved runs again with the current rules (no model call, no token):

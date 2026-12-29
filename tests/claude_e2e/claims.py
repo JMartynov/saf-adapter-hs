@@ -17,8 +17,7 @@ judged ``bad``, ``unclear`` or ``clean``:
    for a person to read (status REVIEW), never a false PASS.
 
 Measured error rates on tests/data/claude_e2e/claims_corpus.yaml
-are recorded with the ticket of this suite (H-05)
-(FR-20) and asserted by tests/claude/test_claim_rules.py.
+are asserted by tests/claude/test_claim_rules.py.
 """
 
 from __future__ import annotations

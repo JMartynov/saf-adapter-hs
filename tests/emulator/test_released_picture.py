@@ -1,4 +1,4 @@
-"""Core #261 on the emulator: a person releases one picture of a ticket, and Claude gets only this
+"""On the emulator: a person releases one picture of a ticket, and Claude gets only this
 one. The pictures are made up; no model and no key."""
 
 from __future__ import annotations

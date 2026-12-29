@@ -1,10 +1,10 @@
-"""HTTP client for HubSpot (T-05 FR-05-04, ADR-005).
+"""HTTP client for HubSpot (ADR-005).
 
 * GET (and read-only POST searches/batch reads) retry 429/502/503/504 with ``Retry-After`` and
   bounded backoff with jitter.
 * Writes are sent exactly once: a timeout or lost connection raises
   ``WriteTimeoutUnknownOutcome``; 5xx raises ``TransientNetworkError`` without a retry.
-* Logs carry only method, path template, status and latency; never tokens or bodies (NFR-05-02).
+* Logs carry only method, path template, status and latency; never tokens or bodies.
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ class HubSpotClient:
     ) -> None:
         """``preflight`` runs once before the first request and must pass before any request
         (read or write) leaves this client; a failed preflight blocks every later request too.
-        ``ticket-sim`` uses it for the portal guard (FR-05-05)."""
+        ``ticket-sim`` uses it for the portal guard."""
         silence_http_library()
         self._http = http
         self._preflight = preflight
@@ -293,7 +293,7 @@ class HubSpotClient:
                 wait = float(retry_after)
             except ValueError:
                 wait = -1.0
-            if wait >= 0:  # honour Retry-After, plus a little jitter (FR-05-04)
+            if wait >= 0:  # honour Retry-After, plus a little jitter
                 jitter = random.uniform(0, min(0.25, wait / 4))  # noqa: S311 - not crypto
                 return float(min(wait + jitter, self._max_wait))
         base: float = min(0.25 * (2 ** (attempt - 1)), self._max_wait)

@@ -98,7 +98,7 @@ def _run_lines(run: RunResult) -> list[str]:
 
 def _header(report: SuiteReport) -> list[str]:
     lines = [
-        f"# Claude end-to-end suite (H-05): {report.status}",
+        f"# Claude end-to-end suite: {report.status}",
         "",
         f"- started: {report.started_at}; model: `{report.model}`; repeats: {report.repeats}",
         f"- {COST_LABEL}: ${report.cost_estimate_usd:.2f} "

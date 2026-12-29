@@ -1,4 +1,4 @@
-"""Ticket changes that a person approved: pipeline, stage, priority, owner (core issue #102).
+"""Ticket changes that a person approved: pipeline, stage, priority, owner.
 
 Off by default. HubSpot has no conditional update: version and old values are read directly before
 the one ``PATCH``, so a very small gap stays in which somebody else may write.

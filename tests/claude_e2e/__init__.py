@@ -1,4 +1,4 @@
-"""H-05: automated end-to-end tests that drive a real Claude agent against ``saf-mcp-server``.
+"""Automated end-to-end tests that drive a real Claude agent against ``saf-mcp-server``.
 
 Claude (through the Claude Agent SDK and the owner's subscription token, never an API key) talks to
 the MCP server over stdio; the server reads and writes a freshly seeded HubSpot emulator. Each run

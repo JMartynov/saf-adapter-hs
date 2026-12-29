@@ -1,4 +1,4 @@
-"""T-06 review round 5 (saf-adapter-hs #4): regression tests."""
+"""Regression tests."""
 
 from __future__ import annotations
 

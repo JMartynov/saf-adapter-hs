@@ -2,38 +2,38 @@
 
 _What the connector must do, and how HubSpot behaves._
 
-_Status: built. Sections 4 to 7 are the requirements of T-05; where the code differs, see [Differences from ticket T-05](#differences-from-ticket-t-05) and the [implementation notes](#implementation-notes-t-05). Per ADR-012 the code lives in this repository; paths in the source that say `packages/saf-adapter-hs` mean this repo, and `mock_hubspot` / `hubspot_runner` mean `emulator/` and `emulator/sim_backend.py` here._
+_Status: built. Sections 4 to 7 are the original requirements; where the code differs, see [Differences from the requirements](#differences-from-the-requirements) and the [implementation notes](#implementation-notes). Per ADR-012 the code lives in this repository; paths in the source that say `packages/saf-adapter-hs` mean this repo, and `mock_hubspot` / `hubspot_runner` mean `emulator/` and `emulator/sim_backend.py` here._
 
 ## 4. Functional and non-functional requirements
 
-- **FR-05-01 (AdapterCapabilities for HubSpot):**
+- **AdapterCapabilities for HubSpot:**
   - `supports_webhooks="full"`, `supports_incremental_cursor=True`, `supports_internal_notes=True`, `supports_structured_timeline=True`, `supports_customer_context=True`, `supports_knowledge_write=False` (v1), `supports_correlation_anchor=True`, `supports_optimistic_concurrency=True`, `supports_hard_abort_timeout=False` (by default HubSpot is treated conservatively: on a write timeout — RECONCILE, not a blind retry), `reconcile_window_sec=180`, `bot_actor_ref` (from config, the owner/app ID), `rate_limit_profile` (configurable from the portal's plan config — no hardcoding of someone else's quotas).
-- **FR-05-02 (Reading and merging streams in `mapper.py`):**
+- **Reading and merging streams in `mapper.py`:**
   - Merges CRM Notes, Emails and (when the option is enabled) Conversations Inbox into a single chronological list of `CanonicalTimelineEntry` with deduplication by (`source_id`) and by the heuristic (`timestamp_sec`, `normalized_body_hash`) (protection against double-counting an email that appears in both Emails and Conversations).
   - `propertiesWithHistory` (`hs_pipeline_stage`, `hubspot_owner_id`, `hs_ticket_priority`) is normalized into `CanonicalAuditEvent` (with the `is_agent_action` flag by `bot_actor_ref` / `correlation_id`).
   - `get_customer_context` pulls Contact ↔ Company ↔ Open Deals (via an optional `context_provider` or the base projection) into a strict Allowlist DTO.
-- **FR-05-03 (Safe write, Correlation ID, OCC and before/after verify):**
+- **Safe write, Correlation ID, OCC and before/after verify:**
   - In `add_internal_note(ticket_id, body, correlation_id, expected_version=None)`:
     1. If `expected_version` is passed, first calls `get_ticket_version(ticket_id)` (`hs_lastmodifieddate`) → on mismatch raises `StaleContextError` (`STALE_CONTEXT_ABORT`) before sending the POST.
     2. Before the POST, calls `find_note_by_correlation_id(ticket_id, correlation_id)` — if the marker `[ref:<correlation_id>]` is already among the ticket's notes, returns the existing `WriteResult(already_existed=True)` without creating a duplicate!
     3. Appends the canonical anchor `[ref:<correlation_id>]` to the end of the note body (`hs_note_body`, HTML: the text is escaped once), performs exactly one `POST /crm/v3/objects/notes` with an association to the ticket.
     4. On timeout / connection loss, does not retry — immediately throws `WriteTimeoutUnknownOutcome(correlation_id=...)`!
     5. After 200/201, performs a control read (before/after verify) of the created note and checks for the presence of `correlation_id` — if the note is not found/not saved, returns the error `SilentWriteFailureError`!
-- **FR-05-04 (Handling rate limits and HTTP errors in `client.py`):**
+- **Handling rate limits and HTTP errors in `client.py`:**
   - On 429, honours the `Retry-After` header (with jitter and a max-attempts limit — only for idempotent GET reads!).
   - On GET, a limited exponential backoff on 429/502/503/504 is allowed. On the note POST, automatic retry on timeout or 500/502/503/504 is strictly forbidden (ADR-005).
-- **FR-05-05 (Absolute fuse against the production portal in ticket-sim):**
+- **Absolute fuse against the production portal in ticket-sim:**
   - Without the `--allow-live-sandbox` flag, live HTTP to `api.hubapi.com` is blocked (only `--backend emulator` works).
   - With the `--allow-live-sandbox` flag: before any POST/DELETE, performs a GET of the portal metadata (or checks `HUBSPOT_PORTAL_ID`), verifies that it is present in `ALLOWED_SANDBOX_PORTAL_IDS` and absent from `FORBIDDEN_PROD_PORTAL_IDS` (fail-closed — if the lists are empty or do not match, immediate abort!).
   - All email addresses during seed are forcibly generated as `autotest+<run_id>+<slug>@<run_id>.example.com`, and ticket subjects are tagged with the prefix `[AUTOTEST:<run_id>]`.
-- **FR-05-06 (Reliable seed → run → verify → cleanup cycle):**
+- **Reliable seed → run → verify → cleanup cycle:**
   - **seed:** creates companies, contacts, deals, tickets, notes/emails (passing `hs_timestamp` in the past for activities), saves each created ID step by step into `state/run_manifest_<run_id>.json` (atomic write via `.tmp` + rename, so that if it fails midway, what was already created can still be cleaned up!).
   - For SLA scenarios (where HubSpot sets `createdate` to the current time), loads past events from the fixtures' audit events into the local `audit_events` table of the test `tenant_id`.
   - **run:** launches the supplied hook/runner (or the built-in dry-run smoke runner) over the list of tickets from the manifest.
   - **verify:** checks all `expect` rules of the fixture (including `fault_injection`: `write_timeout_after_commit`, `occ_version_bump`, `silent_200_no_persist`), a repeat run (idempotency of notes) and Zero-PII logs.
   - **cleanup:** deletes objects strictly according to `run_manifest_<run_id>.json` (first the associated notes/emails, then tickets, deals, contacts, companies via `/batch/archive`; for contacts — the optional flag `--gdpr-delete-contacts`), then performs a control check via the Search API by `[AUTOTEST:<run_id>]` (accounting for HubSpot indexing lag — logs a warning but does not fail if the manifest is already empty and everything is archived). Companies that HubSpot added for the run's contacts (linked to one, or with the domain `<run_id>.example.com`) are named in a warning and never deleted. Then cleans all 11 local SQLite tables of the test `tenant_id` (including a separate dev-only cleanup of `audit_trail_decisions`, allowed only when `SAF_TEST_MODE=1`) and the temporary Out-of-Band Blob Store directory.
-- **NFR-05-01 (Mock E2E speed):** a full run of `ticket-sim all --adapter hubspot --backend emulator` on a suite of 18 cases completes in ≤ 5 seconds without internet access.
-- **NFR-05-02 (Zero-PII logging):** neither saf-adapter-hs nor ticket-sim logs the value of the `Authorization` token, email bodies, email addresses or secrets — only `run_id`, `case_id`, `object_id`, HTTP status and `latency_ms`.
+- **Mock E2E speed:** a full run of `ticket-sim all --adapter hubspot --backend emulator` on a suite of 18 cases completes in ≤ 5 seconds without internet access.
+- **Zero-PII logging:** neither saf-adapter-hs nor ticket-sim logs the value of the `Authorization` token, email bodies, email addresses or secrets — only `run_id`, `case_id`, `object_id`, HTTP status and `latency_ms`.
 
 ## 5. Contracts and schemas
 
@@ -101,13 +101,13 @@ bot_actor_ref: "<PRIVATE_APP_OWNER_OR_BOT_REF>"
 
 ## 6. Edge cases and failure modes
 
-- **EC-05-01:** seed fails on the 10th of 18 tickets (network/429) → the first 9 are already atomically recorded in `run_manifest_<run_id>.json`; the command `cleanup --manifest ...` correctly deletes exactly those.
-- **EC-05-02:** HubSpot Search API returns `total: 0` (indexing lag of 10–30 s) right after seed → cleanup still deletes all objects according to the manifest!
-- **EC-05-03:** `POST /crm/v3/objects/notes` returned 200 OK, but before/after verify does not see the note (`fault_injection="silent_200_no_persist"`) → `SilentWriteFailureError` is returned; the ledger status is not set to `SUCCEEDED`.
-- **EC-05-04:** The POST was cut off by a timeout after the actual commit (`fault_injection="write_timeout_after_commit"`) → the adapter throws `WriteTimeoutUnknownOutcome` without a repeat POST; a subsequent `find_note_by_correlation_id` finds the note and confirms `SUCCEEDED`.
-- **EC-05-05:** ticket-sim is run against a portal that is not in `allowed_sandbox_portal_ids` (or is in `forbidden_prod_portal_ids`) → `SandboxGuardError` before the first POST.
-- **EC-05-06:** The same message arrives simultaneously from Emails and Conversations → the mapper keeps exactly 1 `CanonicalTimelineEntry`.
-- **EC-05-07:** cleanup is run in production without `SAF_TEST_MODE=1` → the attempt to clean `audit_trail_decisions` is blocked (immutable table!).
+- seed fails on the 10th of 18 tickets (network/429) → the first 9 are already atomically recorded in `run_manifest_<run_id>.json`; the command `cleanup --manifest ...` correctly deletes exactly those.
+- HubSpot Search API returns `total: 0` (indexing lag of 10–30 s) right after seed → cleanup still deletes all objects according to the manifest!
+- `POST /crm/v3/objects/notes` returned 200 OK, but before/after verify does not see the note (`fault_injection="silent_200_no_persist"`) → `SilentWriteFailureError` is returned; the ledger status is not set to `SUCCEEDED`.
+- The POST was cut off by a timeout after the actual commit (`fault_injection="write_timeout_after_commit"`) → the adapter throws `WriteTimeoutUnknownOutcome` without a repeat POST; a subsequent `find_note_by_correlation_id` finds the note and confirms `SUCCEEDED`.
+- ticket-sim is run against a portal that is not in `allowed_sandbox_portal_ids` (or is in `forbidden_prod_portal_ids`) → `SandboxGuardError` before the first POST.
+- The same message arrives simultaneously from Emails and Conversations → the mapper keeps exactly 1 `CanonicalTimelineEntry`.
+- cleanup is run in production without `SAF_TEST_MODE=1` → the attempt to clean `audit_trail_decisions` is blocked (immutable table!).
 
 ## 7. Security, privacy, licensing and ADRs
 
@@ -118,11 +118,11 @@ bot_actor_ref: "<PRIVATE_APP_OWNER_OR_BOT_REF>"
 - Compliance with ADR-002 (Allowlist DTO), ADR-005 (timeout ≠ error), ADR-008 (OCC, Echo Suppression).
 
 
-## Differences from ticket T-05
+## Differences from the requirements
 
 | In sections 4 to 7 | Built |
 | --- | --- |
-| Capabilities of FR-05-01 | All as listed. Added later: `supports_ticket_search` and `supports_ticket_finder` (on), `supports_customer_replies` and `metadata_apply_fields` (off until configured) |
+| Capabilities | All as listed. Added later: `supports_ticket_search` and `supports_ticket_finder` (on), `supports_customer_replies` and `metadata_apply_fields` (off until configured) |
 | `respx` or an ASGI app as the emulator | An `httpx` transport in the same process, see [emulator.md](emulator.md) |
 | Loss of the connection always means an unknown outcome | The same. An error while the stored note is confirmed is `SilentWriteFailureError`; a 5xx answer to the POST is `TransientNetworkError`. In both cases the core looks for the note |
 | Knowledge from HubSpot | From exported files (`knowledge_file`, `templates_file`) |
@@ -234,13 +234,13 @@ not_waiting_statuses: ["4"]           # Closed: nobody waits
   policy file replaces the same list of an earlier one.
 
 If a ticket spent time in a stage that no list names, both numbers are **unknown**: `null` in the tool result, "unknown"
-in a note. That does not mean that nobody waited (support-agent-core issue #111).
+in a note. That does not mean that nobody waited.
 
 For the emulator, `saf-hubspot-emulator seed` writes the file itself (`stage_policy.yaml`), and writes it again when it
 is missing and `saf.yaml` names it. Do not edit it: `seed --reset` writes it anew. Put your own rules into another file
 and pass it with `--policy-file`.
 
-## Implementation notes (T-05)
+## Implementation notes
 
 - **Client (`client.py`):** reads (GET, search, batch read) retry 429/502/503/504 and transport errors up to
   `get_max_attempts`, honouring `Retry-After` (capped by `max_retry_wait_sec`); writes are sent once. A write that
@@ -250,7 +250,7 @@ and pass it with `--policy-file`.
   anchor, posts once, then reads it back; a missing note raises `SilentWriteFailureError`. Any other error
   after the POST was sent (read-back 429, auth, not found, version read) is also raised as `SilentWriteFailureError`
   (cause attached), so the caller reconciles instead of recording a failure (ADR-005).
-- **The customer's other tickets (core #103, `customer_tickets.py`):** the part `other_tickets` of `read_ticket`. The
+- **The customer's other tickets (`customer_tickets.py`):** the part `other_tickets` of `read_ticket`. The
   contact of the ticket is the customer, the company of the ticket the organisation. Read-only, usually six requests:
   the ticket with its associations, `GET /crm/v4/objects/{contacts|companies}/{id}/associations/tickets`, a
   `POST /crm/v3/objects/tickets/batch/read` for each of the two, and the pipelines (open or closed). No name or address is read.
@@ -264,7 +264,7 @@ and pass it with `--policy-file`.
   - **Scopes:** no new ones expected: reading tickets, contacts and companies. HubSpot's pages for associations list many
     accepted scopes, not the minimum.
   - **To check on the portal:** these scopes, and that a merged or archived ticket is not listed.
-- **Ticket search (H-17, `search.py`):** `search_tickets` and `count_tickets_by_status` on `POST
+- **Ticket search (`search.py`):** `search_tickets` and `count_tickets_by_status` on `POST
   /crm/v3/objects/tickets/search`. The core offers them as `find_tickets` when `mcp.ticket_search` is
   on. Statuses come from the ticket pipelines, so filtering by pipeline means naming its statuses.
   - **Access:** HubSpot filters by `acl_scope_property`, and every result is checked again. Without that setting every
@@ -284,7 +284,7 @@ and pass it with `--policy-file`.
   - **Known limit of the pages:** HubSpot counts pages by position. If a ticket changes while somebody reads on, another
     ticket can move to a page already read and be missed (oldest change first), or appear twice (newest first). For a list
     that must be complete, start again or use a filter that gives one page.
-  - **To check on the portal (H-19):** the `/crm/v3` path, the scope for pipelines, how several words are combined, whether
+  - **To check on the portal:** the `/crm/v3` path, the scope for pipelines, how several words are combined, whether
     `ticketState` is returned, whether `total` is right above 10,000, whether HubSpot names a next page at
     that limit, whether EQ on the scope property works, what a property that does not exist gives, and which scope reading
     a property needs.
@@ -340,14 +340,14 @@ and pass it with `--policy-file`.
   customer's. The thread id property
   (`conversation_thread_property`, default `hs_conversations_originating_thread_id`) **must be verified in the
   portal.**
-- **Incomplete tickets (issue #48):** the connector sets `is_source_incomplete` (adapter API 1.5) when it could not read
+- **Incomplete tickets:** the connector sets `is_source_incomplete` (adapter API 1.5) when it could not read
   everything, and the core gives the ticket to a person (`ticket_incomplete`). It does so for
   - more than 200 e-mails or 200 notes (`MAX_TIMELINE_OBJECTS`, each kind on its own); the newest are read;
   - an e-mail or a note that HubSpot names for the ticket but does not return;
   - a thread with more than 2,000 messages, or a ticket with more than 100 threads;
   - an e-mail, a note or a message with neither a readable text nor a file; HubSpot may have kept the text back;
   - a thread that the thread property names and that no longer exists;
-  - a conversation, while `conversations_enabled` and customer replies are both off (issue #51, owner's decision of
+  - a conversation, while `conversations_enabled` and customer replies are both off (owner's decision of
     2026-12-26). The engineer sees at the top of the ticket that it was not read, and an automatic run stops. The thread
     property and the association show it with the right to read tickets alone (checked on the test portal on 2026-12-27
     with a ticket from a web form). This costs one more request each time a ticket without the property is read; the work list
@@ -385,7 +385,7 @@ and pass it with `--policy-file`.
   **Unverified, not run against a portal:** the scope for this request (related endpoints name `files`), and that its answer
   holds `extension` and `size` (the guide names only `name`; the reference of a related endpoint lists all three). Size 0
   means unknown. Files of Conversations messages are read the same way, see "Files from web forms" below.
-- **Attachment downloads (H-13), off by default:** with `attachment_downloads_enabled: true` the adapter answers
+- **Attachment downloads, off by default:** with `attachment_downloads_enabled: true` the adapter answers
   `download_attachment_stream` with
   [`GET /files/v3/files/{fileId}/download`](https://developers.hubspot.com/docs/api-reference/files-files-v3/guide).
   The core calls it only for its attachment tools, which have their own switch, and limits size and time.
@@ -410,7 +410,7 @@ and pass it with `--policy-file`.
   - The log holds the status and the time, never the address, the name or the contents.
   - **Seen on the test portal (region `eu1`, 2026-12-26):** the download answers with the file itself, without a redirect.
     **Unverified:** which scope is enough (the reference lists `files`, `files.read` or `files.ui_hidden.read`).
-  - **Files from web forms (core #233):** HubSpot puts them on the form's message in the conversation, not on an e-mail or a
+  - **Files from web forms:** HubSpot puts them on the form's message in the conversation, not on an e-mail or a
     note. They are read when `conversations_enabled` or the customer replies are on, with the same two file requests.
     The file name holds a number and the name of the form field before the customer's own name. Seen on the test
     portal on 2026-12-26 with a contact property of the type file.

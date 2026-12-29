@@ -1,6 +1,6 @@
 name: claude-e2e
 
-# H-05: real Claude agent <-> saf-mcp-server <-> HubSpot emulator, graded end to end.
+# Real Claude agent <-> saf-mcp-server <-> HubSpot emulator, graded end to end.
 # Runs only when started by hand (Actions > claude-e2e > Run workflow), never on pull requests or
 # pushes: every run uses the owner's Claude subscription allowance. A schedule (e.g. nightly) is a
 # later owner decision; it is deliberately not configured here.

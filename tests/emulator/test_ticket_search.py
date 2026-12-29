@@ -1,4 +1,4 @@
-"""H-17: ticket search on HubSpot's search API, on the emulator (``TicketSearch``, CONF-26)."""
+"""Ticket search on HubSpot's search API, on the emulator (``TicketSearch``, CONF-26)."""
 
 from __future__ import annotations
 

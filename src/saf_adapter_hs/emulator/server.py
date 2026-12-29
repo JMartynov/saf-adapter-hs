@@ -1,4 +1,4 @@
-"""Deterministic in-process HubSpot CRM v3 emulator (T-05).
+"""Deterministic in-process HubSpot CRM v3 emulator.
 
 Served through ``httpx.MockTransport``: the adapter's own HTTP code runs unchanged. State lives in
 SQLite (``:memory:`` or a file given as ``data_db``), so a run can be inspected afterwards.
@@ -166,8 +166,8 @@ class HubSpotEmulator:
         #: Properties that hold text; every other one is a list, a number or a time.
         self.text_properties: set[str] = set(TEXTS)
         self._creates = 0
-        self.conversations = Conversations(self)  # H-07: threads and customer replies
-        #: ``note_read_lag``: note batch reads still to answer empty (read-after-write lag, H-05)
+        self.conversations = Conversations(self)  # Threads and customer replies
+        #: ``note_read_lag``: note batch reads still to answer empty (read-after-write lag)
         self._note_read_lag = 0
         #: HubSpot's portal setting "create and associate companies with contacts": a contact
         #: created through the API is linked to the company of its email domain, which HubSpot

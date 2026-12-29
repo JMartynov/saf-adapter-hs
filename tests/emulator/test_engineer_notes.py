@@ -1,4 +1,4 @@
-"""H-10: markers of a ticket's notes, and the chat's note tool on the emulator (offline)."""
+"""Markers of a ticket's notes, and the chat's note tool on the emulator (offline)."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def test_h10_saved_notes_over_stdio(tmp_path: Path) -> None:
 @pytest.mark.parametrize("added", ["<p>Bob: seen</p>", "<br>Bob: seen"])
 def test_a_note_with_an_added_line_is_still_recognised_by_its_mark(added: str) -> None:
     """HubSpot shows a note on one line, and the mark is no longer at its end. The core then looks
-    for the mark in the text of a note of our own account (core issue #128)."""
+    for the mark in the text of a note of our own account."""
     own_notes = pytest.importorskip("saf_core.gateway.own_notes")
     if not hasattr(own_notes, "markers_in"):
         pytest.skip("needs a core that looks for the mark in the text")

@@ -1,4 +1,4 @@
-"""H-03: the smoke test's HubSpot checks against a fake live portal (no network)."""
+"""The smoke test's HubSpot checks against a fake live portal (no network)."""
 
 from __future__ import annotations
 

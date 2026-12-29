@@ -1,4 +1,4 @@
-"""H-03: what the cleanup may delete, and when it may say that nothing is left.
+"""What the cleanup may delete, and when it may say that nothing is left.
 
 Every test runs the real command against the fake live portal of ``h03_support``.
 """
@@ -111,7 +111,7 @@ def test_a_note_of_the_mcp_server_with_a_suffix_is_ours(
 def test_a_suffix_that_the_servers_database_did_not_show_is_somebody_elses(
     hub: LiveHubSpot, out: Output, suffix: str
 ) -> None:
-    """Issue #40: the form alone is no proof, a person can type it."""
+    """The form alone is no proof, a person can type it."""
     ours = hub.emulator.create("tickets", {"subject": f"[AUTOTEST:{RUN_ID}] x"})
     body = {"hs_note_body": f"x [ref:{MARKER}{suffix}]"}
     note = hub.emulator.create("notes", body, [("tickets", ours)])

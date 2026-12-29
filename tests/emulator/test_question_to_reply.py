@@ -1,4 +1,4 @@
-"""Core #117: find a ticket, open it, prepare the reply, a person approves, it is sent, and the
+"""Find a ticket, open it, prepare the reply, a person approves, it is sent, and the
 status is told. On the emulator, scripted, with made-up tickets; no model and no key."""
 
 from __future__ import annotations

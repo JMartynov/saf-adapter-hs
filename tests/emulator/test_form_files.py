@@ -1,4 +1,4 @@
-"""Core issue #233: a file that a customer sent with a web form is on the conversation's message."""
+"""A file that a customer sent with a web form is on the conversation's message."""
 
 from __future__ import annotations
 

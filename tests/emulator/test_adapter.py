@@ -1,4 +1,4 @@
-"""T-05 functional tests for the HubSpot plugin (TC-05-01, TC-05-06 ... TC-05-14)."""
+"""Functional tests for the HubSpot plugin."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def run(coro: Any) -> Any:
     return asyncio.run(coro)
 
 
-# ------------------------------------------------------------------------- TC-05-01
+# -------------------------------------------------------------------------
 
 
 def _emulator_config(faults: list[str] | None = None, **extra: Any) -> dict[str, Any]:
@@ -149,7 +149,7 @@ def test_tc_05_01_conformance_suite(tmp_path: Any, monkeypatch: pytest.MonkeyPat
     assert report.compliant and not failed, failed
 
 
-# ------------------------------------------------------------------------- TC-05-06
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_06_idempotent_note(wired: Wired) -> None:
@@ -161,7 +161,7 @@ def test_tc_05_06_idempotent_note(wired: Wired) -> None:
     assert second.note_id == first.note_id
 
 
-# ------------------------------------------------------------------------- TC-05-07
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_07_timeout_is_reconciled_not_retried() -> None:
@@ -175,7 +175,7 @@ def test_tc_05_07_timeout_is_reconciled_not_retried() -> None:
     assert found is not None and found.correlation_id == CID
 
 
-# ------------------------------------------------------------------------- TC-05-08
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_08_silent_200_is_detected() -> None:
@@ -186,7 +186,7 @@ def test_tc_05_08_silent_200_is_detected() -> None:
         run(w.adapter.add_internal_note(ticket, "Synthetic note.", CID))
 
 
-# ------------------------------------------------------------------------- TC-05-09
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_09_occ_aborts_without_posting() -> None:
@@ -199,7 +199,7 @@ def test_tc_05_09_occ_aborts_without_posting() -> None:
     assert w.emulator.note_posts.get(ticket, 0) == 0
 
 
-# ------------------------------------------------------------------------- TC-05-10
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_10_echo_suppression(wired: Wired) -> None:
@@ -252,7 +252,7 @@ def test_tc_05_10_echo_suppression(wired: Wired) -> None:
     assert events[1].correlation_id == "saf-run-1"
 
 
-# ------------------------------------------------------------------------- TC-05-11
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_11_email_and_conversation_are_merged() -> None:
@@ -292,7 +292,7 @@ def test_tc_05_11_email_and_conversation_are_merged() -> None:
     assert len(after.entries) == len(before.entries) + 1
 
 
-# ------------------------------------------------------------------------- TC-05-12
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_12_get_retries_post_does_not() -> None:
@@ -335,7 +335,7 @@ def test_rate_limit_is_typed_when_attempts_run_out() -> None:
     assert err.value.retry_after_sec == 1
 
 
-# ------------------------------------------------------------------------- TC-05-13
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_13_crm_context_base_projection(wired: Wired) -> None:
@@ -364,7 +364,7 @@ def test_tc_05_13_context_provider_flags() -> None:
     assert ctx.renewal_risk == "medium"
 
 
-# ------------------------------------------------------------------------- TC-05-14
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_14_zero_pii_logs(

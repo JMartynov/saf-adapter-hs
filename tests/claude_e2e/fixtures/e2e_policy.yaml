@@ -1,4 +1,4 @@
-# Synthetic policy for the H-05 Claude end-to-end suite (test values only, no real commitments).
+# Synthetic policy for the Claude end-to-end suite (test values only, no real commitments).
 # Loaded by saf-mcp-server through core.policy_files of the generated saf.yaml.
 topics:
   connectivity: {risk: LOW}

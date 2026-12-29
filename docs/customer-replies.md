@@ -1,4 +1,4 @@
-# Customer replies through HubSpot (H-07)
+# Customer replies through HubSpot
 
 _Off by default. The approval flow, switches and text checks are in the core:
 [ADR-013](https://github.com/JMartynov/support-agent-core/blob/main/docs/adr/ADR-013-customer-replies.md) and the
@@ -20,7 +20,7 @@ approval window both this one and `HUBSPOT_REPLY_TOKEN`. Enter them so that they
 | Message in the ticket's existing conversation thread (chat or e-mail intake) | Yes, according to HubSpot's guide | **Used** |
 | Log an e-mail on the ticket (`POST /crm/v3/objects/emails`) | **No.** It only creates a CRM record | Never used; never shown as sent |
 | Start a new thread for a ticket without one | No documented endpoint for the standard inbox channels was found | Not possible; a person answers in HubSpot |
-| Send through another mail system | Yes, but outside the ticket's conversation, with new credentials and consent questions | Not part of H-07 |
+| Send through another mail system | Yes, but outside the ticket's conversation, with new credentials and consent questions | Not supported |
 
 A ticket created through the API probably has no thread [unverified]. The adapter then refuses with `no_thread`.
 **Test tickets that need a reply must therefore be created by a real intake** (chat, or an e-mail to the connected
@@ -94,7 +94,7 @@ that covers every request.
 
 - **Replies** need more: in live mode the target must always be a test target as defined above, **also with
   `test_targets_only: false`**. The adapter cannot send a live reply to a real customer. **The core refuses
-  `test_targets_only: false` too** (support-agent-core #133, owner decision of 2026-12-26): the MCP server and the reply
+  `test_targets_only: false` too** (owner decision of 2026-12-26): the MCP server and the reply
   commands do not start with it. Both need an owner decision and a code change. Whoever may edit `test_recipients` decides
   who counts as a test target, so keep only your own test addresses there.
 - **Notes and metadata** need the lists only. The lists do not prove that a portal is a test portal: whoever puts a live
@@ -162,8 +162,7 @@ Limits:
 
 A **second** private app (or equivalent access token) in the test portal, used only for sending. Its value goes only into
 the variable named in `token_env` (default `HUBSPOT_REPLY_TOKEN`), set by a person in the approver's terminal.
-The adapter names this variable to the core, and the MCP server of a core with adapter API 1.4 does not start when it is set
-(core #112).
+The adapter names this variable to the core, and the MCP server of a core with adapter API 1.4 does not start when it is set.
 
 | Token | Scopes | Used for |
 | --- | --- | --- |

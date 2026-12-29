@@ -73,7 +73,7 @@ def _file_name(file: Mapping[str, Any]) -> str:
 
 def with_short_names(bundle: CanonicalTicketBundle) -> CanonicalTicketBundle:
     """A long file name is left out, not cut: a cut could split a card number, and the core would
-    not recognise the rest (core issue 147). The whole name stays in ``untrimmed``."""
+    not recognise the rest. The whole name stays in ``untrimmed``."""
     short = [a.model_copy(update={"filename": _short_name(a.filename)}) for a in bundle.attachments]
     if short == bundle.attachments:
         return bundle

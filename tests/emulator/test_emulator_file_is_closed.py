@@ -1,4 +1,4 @@
-"""Issue #24: after ``aclose()`` the emulator's database file can be deleted (also on Windows)."""
+"""After ``aclose()`` the emulator's database file can be deleted (also on Windows)."""
 
 from __future__ import annotations
 

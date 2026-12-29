@@ -1,4 +1,4 @@
-"""The stages of the ticket pipelines and which of them HubSpot calls open or closed (H-17)."""
+"""The stages of the ticket pipelines and which of them HubSpot calls open or closed."""
 
 from __future__ import annotations
 

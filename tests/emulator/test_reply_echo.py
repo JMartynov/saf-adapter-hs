@@ -1,6 +1,6 @@
-"""What an unattended run (``AgentRunner``, Mode A) does with a reply that a person approved
-(core issue #86). The core's own desk and sender prepare and send it; runs and replies share one
-database, as in one installation."""
+"""What an unattended run (``AgentRunner``, Mode A) does with a reply that a person approved.
+The core's own desk and sender prepare and send it; runs and replies share one database, as in
+one installation."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Claude for the smoke tests: an adapter over the H-05 driver, its guards and its verdicts.
+"""Claude for the smoke tests: an adapter over the driver, its guards and its verdicts.
 
 Nothing here starts a process or talks to a model; ``saf_testkit.driver.run_agent`` does, and it
 returns only when Claude and its MCP server have ended.
@@ -44,7 +44,7 @@ class GuardedClaude:
         return f"Claude ({self.model})"
 
     def problem(self) -> AgentReport | None:
-        """Every guard that needs no session, in the order of H-05. A stop is final."""
+        """Every guard that needs no session, as in the end-to-end runs. A stop is final."""
         if self._stopped is not None:
             return self._stopped
         try:
@@ -91,7 +91,7 @@ class GuardedClaude:
 
 
 def _verdict(trace: AgentTrace) -> tuple[Outcome, str]:
-    """Billing stops first, then errors, as in H-05; only a complete session is ``OK``."""
+    """Billing stops first, then errors; only a complete session is ``OK``."""
     stop = session_verdicts.stop_status([trace])
     if stop is not None:
         return OUTCOMES[stop[0]], stop[1]

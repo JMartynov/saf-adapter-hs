@@ -1,4 +1,4 @@
-"""Conversations inbox of the emulator (H-07): threads, customer messages, sending.
+"""Conversations inbox of the emulator: threads, customer messages, sending.
 
 Message shapes follow HubSpot's public documentation. One-shot faults (run-wide or per ticket):
 ``reply_timeout_after_commit``, ``reply_timeout_before_commit``, ``reply_silent_200_no_persist``,
