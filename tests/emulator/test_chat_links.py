@@ -1,4 +1,4 @@
-"""Core issue #52: the script that puts a link to the ticket's chat into a ticket field."""
+"""The script that puts a link to the ticket's chat into a ticket field."""
 
 from __future__ import annotations
 

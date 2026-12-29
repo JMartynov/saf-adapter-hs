@@ -1,4 +1,4 @@
-"""Core issue #48: the adapter says what it is really connected to. Only its own emulator, in this
+"""The adapter says what it is really connected to. Only its own emulator, in this
 process, is reported as the emulator; the core then lets the script confirm doubtful wording."""
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def test_the_emulator_is_reported() -> None:
 def test_an_adapter_from_the_configuration_reports_the_emulator_and_closes_it(
     tmp_path: Path,
 ) -> None:
-    """One transport class for both: the proof (#48) and the closing of the database (#24)."""
+    """One transport class for both: the proof and the closing of the database."""
     file = tmp_path / "emulator.sqlite"
     settings = {"mode": "emulator", "emulator": {"data_db": str(file)}, "customer_replies": REPLIES}
     HubSpotEmulator(db_path=file).db.close()

@@ -1,4 +1,4 @@
-"""HubSpot objects → canonical DTOs (T-05 FR-05-02). Pure functions, no I/O."""
+"""HubSpot objects → canonical DTOs. Pure functions, no I/O."""
 
 from __future__ import annotations
 
@@ -113,7 +113,7 @@ def _props(obj: Mapping[str, Any]) -> Mapping[str, Any]:
 
 
 def _ours(cid: str | None, owner: Any, bot_actor_ref: str | None) -> bool:
-    """Echo suppression (TC-05-10): written by the bot owner, or anchored and not written by
+    """Echo suppression: written by the bot owner, or anchored and not written by
     another owner. Inbound customer messages are never ours, whatever text they quote. Only notes
     carry an anchor: in an e-mail or a chat message it is a quote, so callers pass ``None``."""
     if bot_actor_ref is not None and owner is not None and str(owner) == bot_actor_ref:
@@ -171,7 +171,7 @@ OUTGOING_EMAIL = ("EMAIL",)
 
 
 def email_entry(email: Mapping[str, Any], bot_actor_ref: str | None) -> CanonicalTimelineEntry:
-    """Everything that is not known to be outgoing counts as the customer's (core issue #81): only
+    """Everything that is not known to be outgoing counts as the customer's: only
     then do all of the core's rules look for a refund or a deletion request in it. A false stop is
     possible; a missed request is worse."""
     props = _props(email)
@@ -333,7 +333,7 @@ def _with_references(
     merged: Iterable[CanonicalTimelineEntry], copies: Iterable[CanonicalTimelineEntry]
 ) -> list[CanonicalTimelineEntry]:
     """Two different messages in one entry have no reference: the core must not take a colleague's
-    message for our own reply (core issue #86)."""
+    message for our own reply."""
     found: dict[tuple[int, str], set[str]] = {}
     for copy in copies:
         ref = _reference(copy)
@@ -351,7 +351,7 @@ def _with_references(
 
 
 def merge_timeline(entries: Iterable[CanonicalTimelineEntry]) -> list[CanonicalTimelineEntry]:
-    """Chronological list; one entry per real message (EC-05-06).
+    """Chronological list; one entry per real message.
 
     Duplicates are recognised by entry id and by (second, normalised-body hash); the first
     stream (Emails before Conversations) wins, unless only the other one names its writer.
@@ -472,7 +472,7 @@ def version_of(ticket: Mapping[str, Any]) -> str:
 
 
 def audit_events(ticket: Mapping[str, Any], bot_actor_ref: str | None) -> list[CanonicalAuditEvent]:
-    """``propertiesWithHistory`` → one event per value change (FR-05-02, TC-05-10)."""
+    """``propertiesWithHistory`` → one event per value change."""
     history = ticket.get("propertiesWithHistory") or {}
     events: list[CanonicalAuditEvent] = []
     for field, event_type in HISTORY_FIELDS.items():

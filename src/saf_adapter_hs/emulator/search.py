@@ -1,6 +1,6 @@
 """HubSpot's search API in the emulator: filters, text, order, pages and the documented limits.
 
-What HubSpot does not document is a guess here and has to be checked on a portal (H-19): each word
+What HubSpot does not document is a guess here and has to be checked on a portal: each word
 of ``query`` must be the beginning of a word in one of the searched properties.
 """
 

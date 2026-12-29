@@ -1,4 +1,4 @@
-"""H-13: downloading an attachment, and what a redirect may and may not do."""
+"""Downloading an attachment, and what a redirect may and may not do."""
 
 from __future__ import annotations
 

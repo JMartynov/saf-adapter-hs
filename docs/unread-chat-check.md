@@ -4,7 +4,7 @@
 without a conversation none. The connector uses this now ([hubspot-connector.md](hubspot-connector.md), "Incomplete tickets").
 Not checked: a customer chat, and a conversation that was added to a ticket later.
 
-For the owner, about 15 minutes, for issue #51. By default the connector does not read conversations. This check shows
+For the owner, about 15 minutes. By default the connector does not read conversations. This check shows
 whether it could at least **notice** one. It uses a temporary key on the **test portal**, never on the production portal.
 
 ## 1. Prepare tickets

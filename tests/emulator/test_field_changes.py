@@ -1,4 +1,4 @@
-"""Core issue #102: approved changes of pipeline, stage, priority and owner. Off by default."""
+"""Approved changes of pipeline, stage, priority and owner. Off by default."""
 
 from __future__ import annotations
 

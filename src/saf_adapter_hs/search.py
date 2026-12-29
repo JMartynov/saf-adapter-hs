@@ -1,4 +1,4 @@
-"""Ticket search on HubSpot's search API (H-17, core H-16: ``TicketSearch``).
+"""Ticket search on HubSpot's search API (``TicketSearch``).
 
 HubSpot filters by access scope, so ``total`` and the counts never include a hidden ticket. The
 limits come from HubSpot's search guide, read on 2026-12-24: 5 filter groups, 6 filters in each, 18

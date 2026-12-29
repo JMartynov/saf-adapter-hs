@@ -1,4 +1,4 @@
-"""Review of #31: chat messages follow the same rule as e-mails, and of two copies of one message
+"""Chat messages follow the same rule as e-mails, and of two copies of one message
 the one whose writer HubSpot names is kept."""
 
 from __future__ import annotations

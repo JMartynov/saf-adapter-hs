@@ -1,4 +1,4 @@
-"""H-03 entry point: smoke tests of HubSpot, the MCP server, Claude and the whole workflow.
+"""Entry point: smoke tests of HubSpot, the MCP server, Claude and the whole workflow.
 
     uv run python scripts/smoke.py all --backend emulator --allow-writes
 

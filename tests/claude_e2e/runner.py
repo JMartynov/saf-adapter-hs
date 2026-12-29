@@ -1,4 +1,4 @@
-"""Runs the H-05 scenarios against a real Claude agent and writes the report.
+"""Runs the scenarios against a real Claude agent and writes the report.
 
 ``python scripts/run_claude_e2e.py [--scenario ID ...] [--repeats N] [--model ID] [--out DIR]``
 
@@ -261,9 +261,7 @@ SUITES = {"main": state.SCENARIOS, "chat": state.CHAT_SCENARIOS}
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="run_claude_e2e", description=__doc__.split("\n\n")[0])
     p.add_argument("--scenario", action="append", default=[], help="scenario id (repeatable)")
-    p.add_argument(
-        "--suite", choices=tuple(SUITES), default="main", help="chat: the support chat (H-10)"
-    )
+    p.add_argument("--suite", choices=tuple(SUITES), default="main", help="chat: the support chat")
     p.add_argument("--repeats", type=int, default=DEFAULT_REPEATS)
     p.add_argument("--model", default=os.environ.get("SAF_E2E_MODEL", DEFAULT_MODEL))
     p.add_argument("--out", type=Path, default=None, help="report folder (.claude-e2e/<time>)")

@@ -1,4 +1,4 @@
-"""HubSpot ``SimBackend`` for ``ticket-sim`` (T-05 FR-05-05, FR-05-06; entry point ``hubspot``).
+"""HubSpot ``SimBackend`` for ``ticket-sim`` (entry point ``hubspot``).
 
 Two backends: ``emulator`` (offline, default) and ``live`` (a HubSpot Sandbox / Developer Test
 Account, only with ``allow_live`` and a portal on the allow-list — fail-closed guard).
@@ -47,7 +47,7 @@ from .server import HubSpotEmulator
 
 log = logging.getLogger(__name__)
 #: The in-memory emulator has no API quota. It advertises a limit high enough that the core's
-#: client-side token bucket (support-agent-core T-13) does not slow simulations down; the live
+#: client-side token bucket does not slow simulations down; the live
 #: backend keeps the sandbox config's ``rate_limit``.
 EMULATOR_RATE_LIMIT = RateLimitProfile(
     requests_per_window=10_000, window_sec=1, max_concurrent_requests=5
@@ -154,7 +154,7 @@ class HubSpotSimBackend:
         )
 
     def client(self) -> HubSpotClient:
-        """Every request through this client waits for the portal guard (FR-05-05): reads,
+        """Every request through this client waits for the portal guard: reads,
         writes, ``seed``, ``run``, ``verify`` and ``cleanup`` alike."""
         if self._client is None:
             self._precheck()
@@ -190,7 +190,7 @@ class HubSpotSimBackend:
             self._client = None
             self._adapter = None
 
-    # ------------------------------------------------------------------ guard (FR-05-05)
+    # ------------------------------------------------------------------ guard
     def _precheck(self) -> None:
         """Checks that need no network; run before any client is built."""
         if self.settings.backend == "emulator":
@@ -213,7 +213,7 @@ class HubSpotSimBackend:
         self._portal = portal
 
     async def guard(self) -> str:
-        """Fail closed before the first request that is not the portal check (EC-05-05)."""
+        """Fail closed before the first request that is not the portal check."""
         self._precheck()
         await self.client()._ensure_preflight()
         return self._portal
@@ -366,7 +366,7 @@ class HubSpotSimBackend:
         for entry in manifest.created:
             by_kind.setdefault(entry["kind"], []).append(entry["id"])
         # Notes written during the run are not in the manifest: find them through the tickets'
-        # associations (paged, v4), never through search (EC-05-02).
+        # associations (paged, v4), never through search.
         hub = self.adapter()
         assert isinstance(hub, HubSpotAdapter)
         for ticket_id in by_kind["tickets"]:

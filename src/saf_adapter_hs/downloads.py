@@ -1,4 +1,4 @@
-"""Download of one file (H-13): which hosts are asked, and what they get to see.
+"""Download of one file: which hosts are asked, and what they get to see.
 
 ``GET /files/v3/files/{fileId}/download`` is asked with the key. HubSpot does not document whether
 it answers with the file or with a redirect, so a redirect is followed here and not by ``httpx``:

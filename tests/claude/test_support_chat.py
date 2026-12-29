@@ -1,6 +1,7 @@
-"""H-10 offline tests: the support chat on the emulator and the prepared real-Claude scenarios.
+"""Offline tests: the support chat on the emulator and the prepared real-Claude scenarios.
 
-They need a support-agent-core with H-10 next to this checkout and are skipped without it.
+They need a support-agent-core with the support chat next to this checkout and are skipped
+without it.
 """
 
 from __future__ import annotations
@@ -25,7 +26,9 @@ from test_mcp_over_stdio import StdioMcp
 from saf_adapter_hs.emulator import cli
 from saf_adapter_hs.emulator.server import HubSpotEmulator
 
-chat = pytest.importorskip("saf_mcp_server.chat", reason="needs support-agent-core with H-10")
+chat = pytest.importorskip(
+    "saf_mcp_server.chat", reason="needs support-agent-core with the support chat"
+)
 SPEC = AgentSpec(prompts=["x"])
 
 

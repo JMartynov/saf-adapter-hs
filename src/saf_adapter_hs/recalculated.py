@@ -1,4 +1,4 @@
-"""Did only HubSpot's own topic calculation change a ticket? (issue #61)
+"""Did only HubSpot's own topic calculation change a ticket?
 
 About 40 seconds after a ticket is created, HubSpot writes the topics it has found and moves
 ``hs_lastmodifieddate`` (seen on the test portal, 2026-12-24). Nobody has changed anything, so a

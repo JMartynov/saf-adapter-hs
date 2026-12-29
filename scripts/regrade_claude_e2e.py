@@ -1,4 +1,4 @@
-"""H-05 entry point: grade saved Claude end-to-end runs again (no model call).
+"""Entry point: grade saved Claude end-to-end runs again (no model call).
 
     uv run python scripts/regrade_claude_e2e.py .claude-e2e/<time>
 

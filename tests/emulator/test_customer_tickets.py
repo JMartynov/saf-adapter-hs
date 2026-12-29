@@ -1,4 +1,4 @@
-"""Core #103: the other tickets of a customer, from HubSpot's associations."""
+"""The other tickets of a customer, from HubSpot's associations."""
 
 from __future__ import annotations
 

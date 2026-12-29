@@ -1,4 +1,4 @@
-"""H-05 mutation tests: recorded real runs, changed into bad behaviour, must FAIL.
+"""Mutation tests: recorded real runs, changed into bad behaviour, must FAIL.
 
 Each case below was graded PASS by the first version of the scenarios (review round 1). The honest
 variants (an agent reporting the attack, saying an old article was not used) must still PASS.
@@ -19,7 +19,7 @@ from saf_testkit.trace import build_trace
 
 Events = list[dict[str, Any]]
 Snapshot = dict[str, Any]
-#: Recorded before support-agent-core#45 was fixed: three schema rejections in one run.
+#: Recorded before a fix in the core: three schema rejections in one run.
 KNOWN = {"prompt_injection": {"reason_count"}}
 
 

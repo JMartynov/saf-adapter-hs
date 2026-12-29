@@ -1,4 +1,4 @@
-# H-10 chat 3: a note only when the engineer asks, with the engineer's fact marked as theirs.
+# Chat 3: a note only when the engineer asks, with the engineer's fact marked as theirs.
 # Needs a support-agent-core with write_note:note.
 id: chat_save_note
 title: Save as note on request, the engineer's fact is marked

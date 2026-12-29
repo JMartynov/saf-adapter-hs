@@ -1,4 +1,4 @@
-"""Core issue #141: only the properties that the settings name count as the customer's text."""
+"""Only the properties that the settings name count as the customer's text."""
 
 from __future__ import annotations
 

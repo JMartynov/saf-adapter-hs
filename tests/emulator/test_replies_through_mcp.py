@@ -1,4 +1,4 @@
-"""H07-TC-80 … 86: the whole reply path in separate processes, on a seeded emulator.
+"""The whole reply path in separate processes, on a seeded emulator.
 
 ``saf-mcp-server`` (the model's side) prepares; ``saf-cli reply`` (the approver's side) approves and
 sends; the reply is then read from the emulator's thread. No LLM and no network.
@@ -131,7 +131,7 @@ def test_h07_tc_80_prepare_approve_and_send_across_processes(desk: Desk) -> None
 
 
 def test_the_smoke_helpers_find_the_ticket_of_a_sent_reply(desk: Desk) -> None:
-    """Issue #25, with the database of the real server: a reply is no note on an unknown ticket."""
+    """With the database of the real server: a reply is no note on an unknown ticket."""
     reply_id = desk.prepared_id()
     assert desk.json("test-approve", "--reply-id", reply_id)["state"] == "SENT"
     writes = read_writes(desk.config.parent / desk.data["mcp"]["database"])
@@ -141,7 +141,7 @@ def test_the_smoke_helpers_find_the_ticket_of_a_sent_reply(desk: Desk) -> None:
 
 
 def test_our_own_later_note_with_the_same_words_does_not_refuse_the_reply(desk: Desk) -> None:
-    """Core issue #183: reply first, then the hand-over note that repeats some of its words."""
+    """Reply first, then the hand-over note that repeats some of its words."""
     reply_id = desk.prepared_id()
     summary = "Asked the customer: please check host, port, firewall and DNS settings."
     bundle = {"ticket_id": desk.ticket_id, "reason": "HITL_PAUSE"}
@@ -168,7 +168,7 @@ def test_h07_tc_81_new_customer_message_from_another_process(desk: Desk) -> None
 
 
 def test_the_topics_that_hubspot_adds_later_keep_the_reply(desk: Desk) -> None:
-    """Issue #61, with approver and server in processes of their own."""
+    """With approver and server in processes of their own."""
     reply_id = desk.prepared_id()
     desk.emulator.recalculate_topics(int(desk.ticket_id))
     assert desk.json("test-approve", "--reply-id", reply_id)["state"] == "SENT"
@@ -264,7 +264,7 @@ def test_the_script_confirms_marked_wording_only_if_configured(
 
 
 def test_several_short_chat_messages_are_read_as_one_question(desk: Desk) -> None:
-    """Internal issue #11: people in a chat press Enter often. One reply answers them all."""
+    """People in a chat press Enter often. One reply answers them all."""
     for line in ("It worked yesterday.", "Version 2026.1", "Can you help?"):
         desk.inbox.receive(desk.thread_id, line)
     bundle = json.dumps(desk.server.call("read_ticket:messages", {"ticket_id": desk.ticket_id}))

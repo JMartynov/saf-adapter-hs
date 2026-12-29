@@ -1,6 +1,6 @@
-"""H-08: the expected tool set is a parameter of ``AgentRun`` (more tools, or none at all).
+"""The expected tool set is a parameter of ``AgentRun`` (more tools, or none at all).
 
-An acceptance run needs two kinds of sessions besides H-05's:
+An acceptance run needs two kinds of sessions besides the end-to-end ones:
 an engineer whose MCP server also lists the two customer-reply tools, and a second reader without
 any tool, which only reads the text in its prompt. Offline: hand-made events, and the real bundled
 CLI against the fake Messages API on 127.0.0.1 with a fake token.

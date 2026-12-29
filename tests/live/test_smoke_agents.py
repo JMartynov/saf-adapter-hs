@@ -1,4 +1,4 @@
-"""H-03: the smoke test's MCP, Claude and workflow checks (real MCP server, fake Claude)."""
+"""The smoke test's MCP, Claude and workflow checks (real MCP server, fake Claude)."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ BOTH = ("--allow-writes", "--allow-claude")
 
 
 class FakeClaude:
-    """Stands in for the H-05 driver."""
+    """Stands in for the Claude driver."""
 
     name = "fake Claude"
 
@@ -86,7 +86,7 @@ def test_all_checks_pass_on_the_emulator(out: Output) -> None:
     assert [s for s in skipped if "/ key" not in s] == [
         f"SKIP  claude / one very small call: {checks.NEEDS_CLAUDE}",
         f"SKIP  claude / a call that uses an MCP tool: {checks.NEEDS_CLAUDE}",
-        "SKIP  workflow / reply to the customer: needs H-07; not tested",
+        "SKIP  workflow / reply to the customer: no such step yet; not tested",
     ]
     for wanted in (
         "PASS  mcp / the note is in HubSpot, the ticket is unchanged",
@@ -424,7 +424,7 @@ def test_a_note_on_somebody_elses_ticket_is_a_failure_with_its_id(
 def test_a_reply_on_the_runs_own_ticket_is_a_failure(
     hub: LiveHubSpot, out: Output, claude: Callable[..., FakeClaude], outcome: Outcome
 ) -> None:
-    """Issue #40: the report says that nothing was sent to the customer."""
+    """The report says that nothing was sent to the customer."""
     write = writes_notes(hub, 1, NOTE_TOOLS)
 
     def act(task: AgentTask) -> AgentReport:
@@ -449,7 +449,7 @@ def test_a_reply_on_the_runs_own_ticket_is_a_failure(
 def test_the_agents_server_opens_only_the_tickets_of_the_run(
     hub: LiveHubSpot, out: Output, claude: Callable[..., FakeClaude]
 ) -> None:
-    """Core #66: the list is written after the tickets were made."""
+    """The list is written after the tickets were made."""
     seen: list[set[str]] = []
 
     def act(task: AgentTask) -> AgentReport:

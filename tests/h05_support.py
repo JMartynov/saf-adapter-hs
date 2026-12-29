@@ -1,4 +1,4 @@
-"""Shared helpers of the H-05 offline tests: hand-made events, states and checks."""
+"""Shared helpers of the offline tests: hand-made events, states and checks."""
 
 from __future__ import annotations
 

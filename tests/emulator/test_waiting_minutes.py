@@ -1,4 +1,4 @@
-"""Issue #8: the waiting minutes of a seeded emulator ticket, with the generated ``saf.yaml``."""
+"""The waiting minutes of a seeded emulator ticket, with the generated ``saf.yaml``."""
 
 from __future__ import annotations
 
@@ -143,7 +143,7 @@ def test_a_folder_from_before_gets_the_policy_with_a_reset_only(tmp_path: Path) 
 
 
 def test_a_missing_policy_that_the_config_names_is_written_again(tmp_path: Path) -> None:
-    """Issue #40: else the server does not start, and the seed says that all is well."""
+    """Else the server does not start, and the seed says that all is well."""
     assert seed(tmp_path) == 0
     policy = tmp_path / "demo" / POLICY
     written, config = policy.read_bytes(), (tmp_path / "demo" / "saf.yaml").read_bytes()

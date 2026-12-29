@@ -131,7 +131,7 @@ def server_launch(
     options: Options, name: str, key: Key | None = None, tickets: Collection[str] | None = None
 ) -> ServerLaunch:
     """Writes ``saf.yaml`` for the MCP server. The key goes into its environment, not the file.
-    ``tickets``: the server opens no others (core #66), none for an empty list; ``None``: no limit.
+    ``tickets``: the server opens no others, none for an empty list; ``None``: no limit.
     The server reads the list at its start, so call this again when the tickets exist."""
     settings: dict[str, Any] = {
         "mode": options.backend,

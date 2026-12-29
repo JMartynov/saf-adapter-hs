@@ -11,7 +11,7 @@ from saf_adapter_sdk import IN_PROCESS, ConnectionFacts
 
 class EmulatorTransport(httpx.MockTransport):
     """Hands every request to the emulator in this process; nothing goes to a network. ``on_close``
-    is for an emulator that nobody else holds: its database closes with the HTTP client (#24)."""
+    is for an emulator that nobody else holds: its database closes with the HTTP client."""
 
     def __init__(
         self,

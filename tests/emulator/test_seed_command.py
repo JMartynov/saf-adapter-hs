@@ -1,4 +1,4 @@
-"""H-04: ``saf-hubspot-emulator seed / list`` (H04-TC-01…10)."""
+"""``saf-hubspot-emulator seed / list``."""
 
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ def test_h04_tc_03_generated_config_is_valid_and_has_no_secret(tmp_path: Path) -
     assert settings.emulator.data_db.resolve() == (state / "emulator.sqlite").resolve()
     assert settings.knowledge_file is not None and settings.knowledge_file.is_absolute()
     assert settings.knowledge_file.is_file()
-    files = [state / "stage_policy.yaml", policy]  # the user's own file is last, so it wins (#8)
+    files = [state / "stage_policy.yaml", policy]  # the user's own file is last, so it wins
     assert [Path(p) for p in config["core"]["policy_files"]] == [f.resolve() for f in files]
     assert config["core"]["knowledge_visibility"] == "internal"
     mcp = config["mcp"]
@@ -229,7 +229,7 @@ def test_h04_tc_10_knowledge_and_notes_persist_through_the_generated_config(
     async def write_then_read() -> tuple[int, str, str | None]:
         first = create_adapter(settings["settings"])
         knowledge = await first.list_knowledge()
-        result = await first.add_internal_note(ticket_id, "Synthetic H-04 note.", cid)
+        result = await first.add_internal_note(ticket_id, "Synthetic note.", cid)
         await first.aclose()
         second = create_adapter(settings["settings"])  # a "restarted server"
         found = await second.find_note_by_correlation_id(ticket_id, cid)

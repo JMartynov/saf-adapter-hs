@@ -1,4 +1,4 @@
-# Smoke tests: HubSpot, MCP server, Claude, workflow (H-03)
+# Smoke tests: HubSpot, MCP server, Claude, workflow
 
 One command, one line per step: `PASS`, `FAIL` or `SKIP`, each with a reason. The exit code is 0 without a `FAIL`,
 1 with one, 2 for a wrong command line and 130 after Ctrl+C. A `SKIP` was **not tested**, and the summary counts it
@@ -39,7 +39,7 @@ Only the two named variables are read from the file; without `--env-file` they c
 
 ### With real Claude
 
-Add `--allow-claude`. It uses your Claude subscription through the H-05 driver, so its requirements apply:
+Add `--allow-claude`. It uses your Claude subscription through the Claude driver of the end-to-end suite, so its requirements apply:
 `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` and no `ANTHROPIC_*` key (see
 [claude-mcp-quickstart.md](claude-mcp-quickstart.md)). Without the flag the token is not even looked up.
 
@@ -72,8 +72,8 @@ After such a stop no other session starts, and nothing is created in HubSpot for
 | connection | The key is set and accepted, it belongs to the portal in `HUBSPOT_PORTAL_ID`, and the `SandboxGuard` accepts that portal. Nothing else is sent before that | |
 | `hubspot` | Read access to tickets, contacts, companies, deals, emails, notes, owners and ticket pipelines, with one line per missing scope; the configured pipeline and stage exist. With `--allow-writes`: a company, a contact and a ticket are created and linked, the links are read back, a second ticket from the same email reuses the contact, an internal note is added and read back | Webhooks, conversations, writing emails, other pipelines |
 | `mcp` | The real `saf-mcp-server` starts over stdio, lists exactly the 3 expected tools (`read_ticket`, `search_knowledge`, `write_note`) and ends by itself with no process left. With `--allow-writes`: it reads a ticket, writes one internal note, and HubSpot shows that note on an unchanged ticket | The HTTP transport, the other tools' results |
-| `claude` | A very small Claude call, and one that must use an MCP tool. It runs on a temporary emulator, never on HubSpot. `SKIP` without `--allow-claude` | Quality of the answers (that is H-05) |
-| `workflow` | A ticket enters through the HubSpot API; the agent reads it, searches the knowledge base and records a note through the MCP server; HubSpot shows exactly one note and an unchanged ticket. The agent is Claude with `--allow-claude`. Without it, it is a **scripted stand-in, not Claude,** on the emulator, and the check is `SKIP` on live | The quality of the note (that is H-05). Any reply to the customer: that step is H-07 and always shows as `SKIP` |
+| `claude` | A very small Claude call, and one that must use an MCP tool. It runs on a temporary emulator, never on HubSpot. `SKIP` without `--allow-claude` | Quality of the answers (that is what the end-to-end runs show) |
+| `workflow` | A ticket enters through the HubSpot API; the agent reads it, searches the knowledge base and records a note through the MCP server; HubSpot shows exactly one note and an unchanged ticket. The agent is Claude with `--allow-claude`. Without it, it is a **scripted stand-in, not Claude,** on the emulator, and the check is `SKIP` on live | The quality of the note (that is what the end-to-end runs show). Any reply to the customer: the smoke test has no such step yet and always shows it as `SKIP` |
 
 "Unchanged" compares subject, text, pipeline, stage, priority and owner. The modification date does change when a
 note is added.
@@ -138,7 +138,7 @@ uv run python scripts/smoke.py cleanup --apply --backend live --allow-live-sandb
 **Limits.** "Deleted" means moved to HubSpot's recycle bin, from which records can be restored for a time (90 days for
 CRM records, according to HubSpot's help pages). The tests create no conversation thread. HubSpot's API can archive
 threads (`DELETE /conversations/v3/conversations/threads/{id}`, permanently removed after 30 days); a test that
-creates threads (H-07, H-09) has to add that to the manifest and the cleanup.
+creates threads has to add that to the manifest and the cleanup.
 
 HubSpot may still work on a new ticket when the MCP check writes its note. The server then answers `STALE_CONTEXT` and
 writes nothing; the check reads the ticket again and tries once more. A second time is a `FAIL`.
@@ -151,15 +151,15 @@ a value.
 ## Safety
 
 - The key is never printed or put on a command line. It is written to a file only for the live workflow with Claude: the
-  H-05 driver puts it into the session's private MCP configuration (readable by the current user only) and deletes that
+  Claude driver puts it into the session's private MCP configuration (readable by the current user only) and deletes that
   file once the server is connected.
 - The MCP server's process gets a short list of variables plus the key, nothing else: system paths and language,
   `SAF_AI_ENABLED`, and the proxy and certificate settings that this process uses too (`HTTP_PROXY`, `HTTPS_PROXY`,
   `ALL_PROXY`, `NO_PROXY`, `SSL_CERT_FILE`, `SSL_CERT_DIR`). A proxy address with a password in it is therefore passed
   on as well. With Claude, the Claude Code process starts the server and decides what else it passes on.
 - The smoke test's guard runs first. The MCP server gets the same key and configuration, and its adapter checks the portal
-  id against both lists again before its first live write (H-07). It does not check before reading.
-- Claude is only ever called through the H-05 driver and its paid-usage guards.
+  id against both lists again before its first live write. It does not check before reading.
+- Claude is only ever called through the Claude driver of the end-to-end suite and its paid-usage guards.
 
 ## HubSpot service keys
 
@@ -186,7 +186,7 @@ a `FAIL` with the ticket's id and the note's id. That note is **not** deleted, b
 people's tickets: remove it by hand. The run then expects as many notes on its own tickets as the server may have sent
 there, so a ticket is kept while one of them has not appeared. More than one note, or a database that cannot be read
 or does not show the note, is a `FAIL`. A customer reply on the run's own ticket is a `FAIL` too.
-The server of these tests opens only the run's own tickets (`mcp.test_ticket_allowlist`, support-agent-core #66). It
+The server of these tests opens only the run's own tickets (`mcp.test_ticket_allowlist`). It
 refuses any other ticket before it asks HubSpot, for reading too, and the test reports the attempt as `FAIL` with
 `TICKET_NOT_IN_TEST_ALLOWLIST`. Texts of other tickets inside an allowed answer (`other_tickets`) are not covered.
 

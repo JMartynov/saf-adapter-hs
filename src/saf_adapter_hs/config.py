@@ -25,7 +25,7 @@ class PortalGuard(BaseModel):
     allowed_sandbox_portal_ids: list[str] = Field(default_factory=list)
     forbidden_prod_portal_ids: list[str] = Field(default_factory=list)
     #: The owner's statement that this one portal is a test portal although HubSpot reports it as
-    #: STANDARD. It must be on the allowlist as well (H-07, core ADR-013 section 9).
+    #: STANDARD. It must be on the allowlist as well (core ADR-013 section 9).
     owner_confirmed_test_portal: str | None = Field(default=None, pattern=r"^[0-9]{1,20}$")
 
 
@@ -50,7 +50,7 @@ class PipelineMapping(BaseModel):
 
 
 class SandboxConfig(BaseModel):
-    """``hubspot_sandbox.yaml`` (private, never in this repository; T-05 section 5)."""
+    """``hubspot_sandbox.yaml`` (private, never in this repository)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -94,7 +94,7 @@ REPLY_TOKEN_ENV = "HUBSPOT_REPLY_TOKEN"  # noqa: S105 - variable name, not a sec
 
 
 class ReplySettings(BaseModel):
-    """Customer replies (H-07). The section's presence turns the adapter capability on; the core
+    """Customer replies. The section's presence turns the adapter capability on; the core
     has its own switches on top."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -122,7 +122,7 @@ CHANGE_TOKEN_ENV = "HUBSPOT_CHANGE_TOKEN"  # noqa: S105 - variable name, not a s
 
 
 class FieldChangeSettings(BaseModel):
-    """Ticket changes that a person approved (core issue #102). The section's presence turns the
+    """Ticket changes that a person approved. The section's presence turns the
     capability on; the core has its own switches on top."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -152,12 +152,12 @@ class HubSpotSettings(BaseModel):
     rate_limit: RateLimitProfile | None = None
     conversations_enabled: bool = False
     #: Ticket property that holds the Conversations thread id (verify in the portal). It is read
-    #: also while conversations are not, to notice one (issue #51).
+    #: also while conversations are not, to notice one.
     conversation_thread_property: str = "hs_conversations_originating_thread_id"
     #: Read name, type and size of attachments (one request per file). Off by default: the Private
     #: App needs a scope for files, which HubSpot's guide does not name (verify in the portal).
     attachment_names_enabled: bool = False
-    #: Download attachments when the core asks for one (H-13). Off by default: the Private App
+    #: Download attachments when the core asks for one. Off by default: the Private App
     #: needs a scope for files (docs/hubspot-connector.md).
     attachment_downloads_enabled: bool = False
     knowledge_file: Path | None = None
@@ -171,7 +171,7 @@ class HubSpotSettings(BaseModel):
     customer_fields: dict[PropertyName, FieldLabel] = Field(default_factory=dict)
     #: ``module:function`` that turns the raw CRM graph into context facts (internal provider).
     context_provider: str | None = None
-    #: H-07; ``None``: the adapter cannot send customer replies.
+    #: ``None``: the adapter cannot send customer replies.
     customer_replies: ReplySettings | None = None
     #: ``None``: the adapter changes no ticket field.
     field_changes: FieldChangeSettings | None = None

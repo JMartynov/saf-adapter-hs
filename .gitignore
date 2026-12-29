@@ -32,8 +32,8 @@ artifacts/
 .DS_Store
 Thumbs.db
 
-# H-04: local state of the Claude + MCP quick-start (saf-hubspot-emulator seed)
+# Local state of the Claude + MCP quick-start (saf-hubspot-emulator seed)
 .saf-demo/
 
-# H-05: reports and run state of the Claude end-to-end suite
+# Reports and run state of the Claude end-to-end suite
 .claude-e2e/

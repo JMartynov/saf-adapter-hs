@@ -1,4 +1,4 @@
-"""H07-TC-60 … 75: customer replies through the emulated Conversations API."""
+"""Customer replies through the emulated Conversations API."""
 
 from __future__ import annotations
 
@@ -849,7 +849,7 @@ CHANGE = "HUBSPOT_CHANGE_TOKEN"
 
 
 def test_the_variable_of_the_sending_token_is_named() -> None:
-    """The core asks for it, so that its MCP server refuses to start with the token (core #112)."""
+    """The core asks for it, so that its MCP server refuses to start with the token."""
 
     def names(**settings: Any) -> tuple[str, ...]:
         return create_adapter(settings).sending_key_variables()

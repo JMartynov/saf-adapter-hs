@@ -24,7 +24,7 @@ from .manifest import Run
 from .ownership import SERVER_SUFFIX
 from .report import SmokeError
 
-#: The server's code for a ticket that is not in ``mcp.test_ticket_allowlist`` (core #66).
+#: The server's code for a ticket that is not in ``mcp.test_ticket_allowlist``.
 NOT_IN_ALLOWLIST = "TICKET_NOT_IN_TEST_ALLOWLIST"
 UNKNOWN = "unknown ticket"  # a note without its call: it may be on any ticket
 #: The core's id of a customer reply (``ReplyDesk``); every other marker counts as a note.

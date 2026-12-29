@@ -1,4 +1,4 @@
-"""Line breaks of a form or a message survive (support-agent-core #48): fields on one line caused
+"""Line breaks of a form or a message survive: fields on one line caused
 false stops, because the end of one field and the label of the next read as one sentence."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Issue #25: a sent customer reply is not a note, and its ticket is known."""
+"""A sent customer reply is not a note, and its ticket is known."""
 
 from __future__ import annotations
 
@@ -127,7 +127,7 @@ def _refused(folder: Path, **record: object) -> Path:
 def test_a_refused_ticket_is_a_failure_although_nothing_was_written(
     tmp_path: Path, run: Run
 ) -> None:
-    """Core #66: the server refuses before it has a row for the call, so only the audit shows it."""
+    """The server refuses before it has a row for the call, so only the audit shows it."""
     record = {"error_code": NOT_IN_ALLOWLIST, "ticket_id": OTHER, "tool": "read_ticket"}
     writes = read_writes(_refused(tmp_path, **record))
     assert writes.tickets == frozenset()

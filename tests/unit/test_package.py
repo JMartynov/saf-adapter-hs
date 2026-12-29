@@ -1,4 +1,4 @@
-"""T-02 smoke test: the plugin package imports and declares a version."""
+"""Smoke test: the plugin package imports and declares a version."""
 
 import saf_adapter_hs
 

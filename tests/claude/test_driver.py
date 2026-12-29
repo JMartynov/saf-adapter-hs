@@ -1,4 +1,4 @@
-"""H-05 driver tests against a fake Messages API on 127.0.0.1 (no real model call, fake token).
+"""Driver tests against a fake Messages API on 127.0.0.1 (no real model call, fake token).
 
 They start the real bundled Claude Code CLI and the real MCP server, and prove that a stop ends
 the session: the fake API receives no request after the session has returned.

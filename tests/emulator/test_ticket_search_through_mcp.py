@@ -1,4 +1,4 @@
-"""H-17: the core's tools ``find_tickets`` and ``count_tickets`` over stdio, on the emulator."""
+"""The core's tools ``find_tickets`` and ``count_tickets`` over stdio, on the emulator."""
 
 from __future__ import annotations
 

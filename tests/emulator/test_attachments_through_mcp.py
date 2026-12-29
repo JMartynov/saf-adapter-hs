@@ -1,4 +1,4 @@
-"""H-13 offline: a customer's log with a known cause, found through the real MCP server over stdio.
+"""Offline: a customer's log with a known cause, found through the real MCP server over stdio.
 
 Needs a support-agent-core with the attachment tools next to this checkout, else it is skipped.
 """
@@ -19,7 +19,9 @@ from test_mcp_over_stdio import StdioMcp, pytestmark, seeded
 
 from saf_adapter_hs.emulator.server import HubSpotEmulator
 
-pytest.importorskip("saf_mcp_server.attachments", reason="needs support-agent-core with H-13")
+pytest.importorskip(
+    "saf_mcp_server.attachments", reason="needs support-agent-core with attachments"
+)
 __all__ = ["pytestmark"]
 
 LIST, GET, READ = (

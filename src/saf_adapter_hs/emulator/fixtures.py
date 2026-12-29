@@ -1,4 +1,4 @@
-"""T-03 fixture cases → HubSpot objects, shared by the emulator loader and the sim seed."""
+"""Fixture cases → HubSpot objects, shared by the emulator loader and the sim seed."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def run_domain(run_id: str) -> str:
 
 
 def autotest_email(run_id: str, slug: str) -> str:
-    """FR-05-05: every seeded address is ``autotest+<run_id>+<slug>@<run_id>.example.com``."""
+    """Every seeded address is ``autotest+<run_id>+<slug>@<run_id>.example.com``."""
     clean = _SLUG_RE.sub("-", slug.lower()).strip("-") or "contact"
     return f"autotest+{_SLUG_RE.sub('-', run_id.lower())}+{clean}@{run_domain(run_id)}"
 
@@ -175,8 +175,8 @@ def _thread_item(cid: str, i: int, entry: Mapping[str, Any], now_ms: int) -> Pla
 # Fixture audit event types → the ticket property whose history HubSpot keeps for them.
 # Fixture values of hs_pipeline / hs_pipeline_stage are labels (``open``, ``l2_engineering``),
 # not portal ids. The current stage becomes the last label, as in HubSpot, where the current value
-# is always the last one of the history: the core treats a difference as a lost change (core issue
-# #111). The pipeline keeps its id, only its history has the labels.
+# is always the last one of the history: the core treats a difference as a lost change.
+# The pipeline keeps its id, only its history has the labels.
 HISTORY_OF_EVENT = {
     "status_change": "hs_pipeline_stage",
     "escalated": "hs_pipeline",

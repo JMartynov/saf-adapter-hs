@@ -1,4 +1,4 @@
-"""H-05 entry point: run the Claude end-to-end scenarios (see docs/claude-mcp-quickstart.md).
+"""Entry point: run the Claude end-to-end scenarios (see docs/claude-mcp-quickstart.md).
 
     uv run python scripts/run_claude_e2e.py --scenario triage_happy_path --repeats 1
 

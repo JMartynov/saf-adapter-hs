@@ -441,9 +441,9 @@ async def check_workflow(ctx: Context) -> None:
         problem = agent.problem()  # before anything is created
         if problem is None or not not_tested(ctx, (check, name), problem):
             await with_cleanup(ctx, check, lambda run: _workflow(ctx, agent, run))
-    # EXTENSION POINT (H-07): approve a reply, send it to the imitated customer once, read it back
+    # EXTENSION POINT: approve a reply, send it to the imitated customer once, read it back
     # and let the customer answer. Until then ``_workflow`` fails when a reply was sent.
-    ctx.report.skipped(check, "reply to the customer", "needs H-07; not tested")
+    ctx.report.skipped(check, "reply to the customer", "no such step yet; not tested")
 
 
 async def server_marker(portal: Portal, ticket_id: str) -> str:

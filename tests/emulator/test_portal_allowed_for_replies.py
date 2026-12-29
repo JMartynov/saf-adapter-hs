@@ -1,4 +1,4 @@
-"""H-07: which portal may be written to, and which counts as a test portal (review rounds 2, 3)."""
+"""Which portal may be written to, and which counts as a test portal (review rounds 2, 3)."""
 
 from __future__ import annotations
 

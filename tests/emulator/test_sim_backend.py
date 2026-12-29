@@ -1,5 +1,5 @@
-"""T-05 sim-backend tests: e2e via ticket-sim (TC-05-02), sandbox guard (TC-05-03),
-search lag (TC-05-04) and partial seed (TC-05-05)."""
+"""Sim-backend tests: e2e via ticket-sim, sandbox guard,
+search lag and partial seed."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def run(coro: Any) -> Any:
     return asyncio.run(coro)
 
 
-# ------------------------------------------------------------------------- TC-05-02
+# -------------------------------------------------------------------------
 
 SUITES = {
     "mini": (MINI_SUITE, MINI_CRM, None),
@@ -130,7 +130,7 @@ def test_silent_write_is_failed_in_the_ledger(
     assert out["run"]["mini_04_timeout"] == "SUCCEEDED"  # reconciled, not retried
 
 
-# ------------------------------------------------------------------------- TC-05-03
+# -------------------------------------------------------------------------
 
 
 def _sandbox_yaml(tmp_path: Path, allowed: str, forbidden: str) -> Path:
@@ -190,7 +190,7 @@ def test_tc_05_03_placeholder_portal_ids_fail_closed(
     assert emulator.requests == []
 
 
-# ------------------------------------------------------------------------- TC-05-04
+# -------------------------------------------------------------------------
 
 
 def test_tc_05_04_cleanup_uses_the_manifest_not_search(tmp_path: Path) -> None:
@@ -212,7 +212,7 @@ def test_tc_05_04_cleanup_uses_the_manifest_not_search(tmp_path: Path) -> None:
     assert all(not emulator.exists(e["kind"], int(e["id"])) for e in manifest.created)
 
 
-# ------------------------------------------------------------------------- TC-05-05
+# -------------------------------------------------------------------------
 
 
 def _plain_suite(tmp_path: Path, count: int) -> Path:
@@ -473,7 +473,7 @@ def test_sim_backend_wires_bot_ref_and_live_token(
 def test_emulator_advertises_a_rate_limit_that_does_not_throttle_simulations(
     tmp_path: Path,
 ) -> None:
-    """support-agent-core T-13 limits adapter calls by ``rate_limit_profile``; the emulator has
+    """support-agent-core limits adapter calls by ``rate_limit_profile``; the emulator has
     no quota, so it must not slow a golden run down to the live portal's 5 requests/s."""
     backend = HubSpotSimBackend(SimSettings(state_dir=tmp_path / "s", crm_file=MINI_CRM))
     caps = run(backend.adapter().get_capabilities())

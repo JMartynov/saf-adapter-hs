@@ -1,4 +1,4 @@
-# saf.yaml for saf-mcp-server on the HubSpot emulator (H-04 quick-start).
+# saf.yaml for saf-mcp-server on the HubSpot emulator (quick-start).
 #
 # You normally do not need this file: `uv run saf-hubspot-emulator seed` writes the same config with
 # absolute paths to .saf-demo/saf.yaml. Use this template only if you want to keep your own copy:

@@ -1,4 +1,4 @@
-"""H-17: the search questions through the real CLI and MCP server. The model is a script."""
+"""The search questions through the real CLI and MCP server. The model is a script."""
 
 from __future__ import annotations
 

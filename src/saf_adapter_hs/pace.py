@@ -1,4 +1,4 @@
-"""HubSpot allows five searches per second for one account (H-17), and 100 requests in ten seconds
+"""HubSpot allows five searches per second for one account, and 100 requests in ten seconds
 for one key. One ticket needs many requests, so some tickets read together would pass that."""
 
 from __future__ import annotations

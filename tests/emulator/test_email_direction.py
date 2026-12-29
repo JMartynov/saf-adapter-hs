@@ -1,4 +1,4 @@
-"""Core issue #81: an e-mail counts as written by support only when HubSpot says it went out. What
+"""An e-mail counts as written by support only when HubSpot says it went out. What
 the MCP tools, an unattended run (Mode A) and the check before a reply do with each direction."""
 
 from __future__ import annotations

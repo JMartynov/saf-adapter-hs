@@ -71,14 +71,14 @@ emulator in CI. The compliance report is uploaded as a CI artifact:
 
 | Document | What it covers |
 | --- | --- |
-| [docs/hubspot-connector.md](docs/hubspot-connector.md) | Requirements, contracts, edge cases and safety rules for the live connector (from T-05) |
+| [docs/hubspot-connector.md](docs/hubspot-connector.md) | Requirements, contracts, edge cases and safety rules for the live connector |
 | [docs/emulator.md](docs/emulator.md) | Emulator design: data sources (JSONL / SQLite), state, fault injection, sim backend |
-| [docs/customer-replies.md](docs/customer-replies.md) | Customer replies (H-07, off by default): settings, what HubSpot documents, what is unverified, live check list |
+| [docs/customer-replies.md](docs/customer-replies.md) | Customer replies (off by default): settings, what HubSpot documents, what is unverified, live check list |
 | [docs/claude-app-check.md](docs/claude-app-check.md) | Ten-minute check by hand of the ticket chat in the Claude app |
 | [docs/chat-link-in-the-ticket.md](docs/chat-link-in-the-ticket.md) | Open the Claude app from a HubSpot ticket; what is possible and what is not |
 | [docs/unread-chat-check.md](docs/unread-chat-check.md) | Check with a temporary key: can an unread chat be noticed? |
 | [docs/claude-mcp-quickstart.md](docs/claude-mcp-quickstart.md) | Claude Code / Claude Desktop + MCP server on a persistent emulator: seed, register, 5-step test, reset |
-| [docs/smoke-tests.md](docs/smoke-tests.md) | Smoke tests of the HubSpot API, the MCP server, Claude and the workflow: commands for the emulator and a live test portal, what each check proves (H-03) |
+| [docs/smoke-tests.md](docs/smoke-tests.md) | Smoke tests of the HubSpot API, the MCP server, Claude and the workflow: commands for the emulator and a live test portal, what each check proves |
 | [examples/claude-mcp/](examples/claude-mcp/) | Ready-to-copy `saf.yaml`, `.mcp.json` (stdio), `mcp-http.json` (HTTP) and Claude Desktop snippets |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | How to contribute, how to report a vulnerability |
 | [Adapter interface](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-interface.md) | The contract this plugin implements (in the core repo) |

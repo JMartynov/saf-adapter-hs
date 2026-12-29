@@ -1,4 +1,4 @@
-"""Core issue #102 from one end to the other: Claude's server proposes, a person approves in another
+"""From one end to the other: Claude's server proposes, a person approves in another
 process, and the ticket in the emulator changes."""
 
 from __future__ import annotations

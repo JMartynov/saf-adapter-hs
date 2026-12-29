@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 SUITE = HERE / "fixtures" / "e2e_suite.jsonl"
 POLICY = HERE / "fixtures" / "e2e_policy.yaml"
 SCENARIOS = HERE / "scenarios"
-#: H-10: run only on request (``--suite chat``), so a default run costs no more than before.
+#: Run only on request (``--suite chat``), so a default run costs no more than before.
 CHAT_SCENARIOS = HERE / "chat_scenarios"
 ROOT = HERE.parents[1]
 KNOWLEDGE = ROOT.parent / "support-agent-core" / "fixtures" / "generic_knowledge_v1.jsonl"
@@ -39,7 +39,7 @@ class SeededRun:
 
 
 def seed_run(folder: Path, knowledge: Path = KNOWLEDGE) -> SeededRun:
-    """Seed ``folder`` (must not exist yet) through the H-04 seed API with the H-05 fixtures."""
+    """Seed ``folder`` (must not exist yet) through the seed API with the fixtures."""
     if folder.exists():
         raise FileExistsError(f"run folder already exists: {folder}")
     request = cli.SeedRequest(
@@ -114,6 +114,6 @@ def render_prompt(template: str, run: SeededRun) -> str:
 
 def chat_prompt(ticket_id: str) -> str:
     """What the server's ``discuss_ticket`` prompt puts into the conversation. Imported by name:
-    a core without H-10 has no such module, and only the chat scenarios need it."""
+    a core without the support chat has no such module, and only the chat scenarios need it."""
     chat = importlib.import_module("saf_mcp_server.chat")
     return str(chat.prompt_text(ticket_id, ()))

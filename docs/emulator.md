@@ -1,6 +1,6 @@
 # HubSpot emulator
 
-_Status: implemented in T-05 (`src/saf_adapter_hs/emulator/`). See "Implementation notes (T-05)" at the end
+_Status: implemented (`src/saf_adapter_hs/emulator/`). See "Implementation notes" at the end
 for where the code differs from the original design._
 
 ## Purpose
@@ -14,7 +14,7 @@ in `ticket-sim`, with no HubSpot account and no network.
   CRM v3 and Conversations endpoints the live connector uses. The adapter does not know whether it talks to the
   emulator or to HubSpot.
 - **Data sources** (one per run):
-  - `data_file`: JSONL fixtures in the T-03 format (`generic_suite_v1.jsonl` or a private set of the
+  - `data_file`: JSONL fixtures in the format of the core's suites (`generic_suite_v1.jsonl` or a private set of the
     same format).
   - `data_db`: a SQLite file with the same entities; writes made during the run are stored there and can be inspected.
 - **As live:** a contact with an address under `.test` is refused (400, `INVALID_EMAIL`), so seeds use `example.com`.
@@ -39,11 +39,11 @@ Configured per fixture case (`fault_injection`) or per run:
 | `rate_limit`, `rate_limit_429` | 429 with `Retry-After` → `RateLimitError` |
 | `server_error_5xx` | 5xx on reads → `TransientNetworkError` |
 | `search_index_lag` | New objects appear in Search API only after a delay |
-| `note_read_lag` | After the first note write, the next note batch read returns no notes (read-after-write lag; with `write_timeout_after_commit` the outcome stays unknown, H-05) |
+| `note_read_lag` | After the first note write, the next note batch read returns no notes (read-after-write lag; with `write_timeout_after_commit` the outcome stays unknown) |
 | `write_error_500`, `write_error_500_after:<n>` | 500 on creates, all or from the n-th on |
 | `duplicate_channel_message` | Not a switch: tests add the same message to a conversation themselves; the mapper keeps one entry |
 
-Customer replies (H-07, `emulator/conversations.py`), each used once; the notes' faults do not affect replies:
+Customer replies (`emulator/conversations.py`), each used once; the notes' faults do not affect replies:
 
 | Fault | Effect |
 | --- | --- |
@@ -79,7 +79,7 @@ Keys of `adapter.settings` (`HubSpotSettings`, unknown keys are refused). The em
 | Key | Meaning |
 | --- | --- |
 | `mode` | `emulator` or `live` |
-| `emulator.data_file` / `emulator.data_db` | Emulator data source (at most one). `data_file` loads JSONL fixtures into memory on every start (writes are lost on exit); `data_db` is a persistent SQLite file, e.g. one created by `saf-hubspot-emulator seed` (H-04) |
+| `emulator.data_file` / `emulator.data_db` | Emulator data source (at most one). `data_file` loads JSONL fixtures into memory on every start (writes are lost on exit); `data_db` is a persistent SQLite file, e.g. one created by `saf-hubspot-emulator seed` |
 | `emulator.crm_file` | CRM graph JSONL for `data_file` mode |
 | `emulator.knowledge_file` | Knowledge articles of the emulated portal (JSONL) |
 | `emulator.portal_id` | Portal id that the emulator reports, default `1000001` |
@@ -87,21 +87,21 @@ Keys of `adapter.settings` (`HubSpotSettings`, unknown keys are refused). The em
 | `knowledge_file` / `templates_file` | Exported knowledge articles / snippets (JSONL) |
 | `acl_scope_property` | Ticket property with the ACL scope; the emulator seed uses `saf_acl_scope` |
 | `attachment_names_enabled` | Read name, type and size of attachments; default `false` ([connector notes](hubspot-connector.md)) |
-| `attachment_downloads_enabled` | Download an attachment when the core asks for one (H-13); default `false` ([connector notes](hubspot-connector.md)) |
+| `attachment_downloads_enabled` | Download an attachment when the core asks for one; default `false` ([connector notes](hubspot-connector.md)) |
 | `token_env` | Live only: name of the env var holding the Private App token |
 | `sandbox_config` | Live only: path to `hubspot_sandbox.yaml` |
-| `customer_replies` | Optional (H-07): turns the customer-reply capability on; see [customer-replies.md](customer-replies.md) |
+| `customer_replies` | Optional: turns the customer-reply capability on; see [customer-replies.md](customer-replies.md) |
 
 Relative paths are resolved against the working directory of the process.
 
-## Persistent emulator for Claude + MCP (H-04)
+## Persistent emulator for Claude + MCP
 
 `uv run saf-hubspot-emulator seed` seeds `.saf-demo/emulator.sqlite` through the sim backend (the same objects and
 back-dated history as `ticket-sim seed`), writes `.saf-demo/saf.yaml` for `saf-mcp-server` and prints the ticket
 ids. Per-ticket fixture faults are kept in memory by the sim backend only, so the persistent database has none.
 See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
 
-## Implementation notes (T-05)
+## Implementation notes
 
 - **Transport:** `httpx.MockTransport` over a stateful in-memory (or file) SQLite store, not an ASGI app; no extra
   dependency. The adapter gets an ordinary `httpx.AsyncClient`, so the code path is the same as live. An adapter
@@ -110,12 +110,12 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
 - **Endpoints emulated:** account info (portal id), ticket pipelines, owners, CRM v3 objects (GET, PATCH, POST with
   associations), batch read, batch archive, search (see below), CRM v4 association lists (paged, 500 per page), GDPR delete, Conversations
   thread messages. Routing uses the raw, percent-encoded path.
-- **Search (H-17):** filters (EQ, IN, BETWEEN, GT/GTE/LT/LTE, HAS_PROPERTY, NOT_HAS_PROPERTY, CONTAINS_TOKEN as a
+- **Search:** filters (EQ, IN, BETWEEN, GT/GTE/LT/LTE, HAS_PROPERTY, NOT_HAS_PROPERTY, CONTAINS_TOKEN as a
   substring match), `query`, one sort rule, paging and `total`. A request over a documented limit gets a 400: 5 filter
   groups, 6 filters in each and 18 in all, 200 results per page, 10,000 per search. So does an unknown operator. **A guess
-  until the live test (H-19):** each word of `query` must be the beginning of a word in the subject, description, stage,
+  until the live test:** each word of `query` must be the beginning of a word in the subject, description, stage,
   category or ticket ID. The limit of 5 searches per second is kept by the client and not checked by the emulator.
-- **Files (H-13):** `HubSpotEmulator.add_file(name, content)` stores a made-up file and returns its id for
+- **Files:** `HubSpotEmulator.add_file(name, content)` stores a made-up file and returns its id for
   `hs_attachment_ids`. `download_location` makes `/download` answer with a redirect instead of the file; the emulated
   file host refuses a request that carries the key.
 - **Clock and versions:** a logical clock (one-second steps); every change bumps `hs_lastmodifieddate`, which is the
@@ -150,7 +150,7 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
   `write_timeout_after_commit`, `silent_200_no_persist`, `occ_version_bump` (on the second read of the ticket),
   `rate_limit` / `rate_limit_429` (every read), `server_error_5xx` (next read), `search_index_lag` (search returns
   nothing), `note_read_lag` (the next note batch read after the first note write is empty), `write_error_500` and `write_error_500_after:<n>` (creates from the n-th on). `duplicate_channel_message`
-  is not a fault switch: tests add the same message to a Conversations thread directly (TC-05-11).
+  is not a fault switch: tests add the same message to a Conversations thread directly.
 - **CRM fields without a standard HubSpot property:** company tier and deal type are written into `description`
   (`saf_tier=…`, `saf_deal_type=…`); internal context providers read them from there.
 - **Sim backend:** `ticket-sim --adapter hubspot`. Settings: `backend`, `allow_live`, `config_file`
@@ -165,7 +165,7 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
 - **Measured:** the generic suite (19 cases) runs `ticket-sim all` in about 0.5 s on a
   developer laptop.
 
-## Review round 1 changes (T-05)
+## Review round 1 changes
 
 - Every request of a live run, reads included, waits for the portal check (`GET /account-info/v3/details`);
   a forbidden or unknown portal blocks the whole client. Empty portal lists and placeholder pipeline ids fail closed.
@@ -179,7 +179,7 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
 - Inbound customer messages are never marked as agent actions, even when they quote an anchor.
 - Provider facts pass an allowlist (short flag-like keys and values) before they reach the context.
 
-## Review round 2 changes (T-05)
+## Review round 2 changes
 
 - Determinism: ids are sequential per emulator; the logical clock starts from wall time, so timestamps are
   ordered but not fixed across runs (the spec's "fixed clock per run_id" is not implemented).

@@ -1,4 +1,4 @@
-"""``TicketSystemAdapter`` for HubSpot CRM v3 (T-05, ADR-012 entry point ``hubspot``)."""
+"""``TicketSystemAdapter`` for HubSpot CRM v3 (ADR-012 entry point ``hubspot``)."""
 
 from __future__ import annotations
 
@@ -94,8 +94,8 @@ def _numeric(value: str) -> int:
 
 
 class HubSpotAdapter:
-    """Reads tickets and writes internal notes through :class:`HubSpotClient`; customer replies
-    (H-07) are in :class:`ConversationReplies`."""
+    """Reads tickets and writes internal notes through :class:`HubSpotClient`;
+    customer replies are in :class:`ConversationReplies`."""
 
     def __init__(
         self,
@@ -127,7 +127,7 @@ class HubSpotAdapter:
         self._customer_tickets = CustomerTickets(self)
 
     def sending_key_variables(self) -> tuple[str, ...]:
-        """The core's MCP server does not start where one of these is set (core #112). The default
+        """The core's MCP server does not start where one of these is set. The default
         names always count: a token there can act, also without the section or after renaming. The
         settings refuse them for the normal token."""
         names = {REPLY_TOKEN_ENV, CHANGE_TOKEN_ENV}
@@ -270,7 +270,7 @@ class HubSpotAdapter:
         return sorted(objects, key=lambda o: place.get(str(o["id"]), len(ids)))
 
     async def _timeline(self, ticket: Mapping[str, Any]) -> VisibleMessages:
-        """The entries, and whether that is everything (else a person decides, issue #48)."""
+        """The entries, and whether that is everything (else a person decides)."""
         emails, notes = [await self._ids(ticket, kind) for kind in ("emails", "notes")]
         crm, complete = await self._crm_entries(
             emails[-MAX_TIMELINE_OBJECTS:], notes[-MAX_TIMELINE_OBJECTS:]
@@ -291,7 +291,7 @@ class HubSpotAdapter:
         return sorted(dict.fromkeys(ids), key=_numeric)
 
     async def crm_entries(self, ticket_id: str) -> list[CanonicalTimelineEntry]:
-        """Every note and logged e-mail; refused instead of cut (H-07: checks need them all).
+        """Every note and logged e-mail; refused instead of cut (checks need them all).
         Always in the same order: the reply checks compare the whole list."""
         emails = sorted(await self.associated_ids(ticket_id, "emails"), key=_numeric)
         notes = sorted(await self.associated_ids(ticket_id, "notes"), key=_numeric)
@@ -400,7 +400,7 @@ class HubSpotAdapter:
         return mapper.version_of(data)
 
     async def only_recalculated(self, ticket_id: str, since: str, until: str) -> bool:
-        """Optional read of the adapter interface (``RecalculationSource``, issue #61)."""
+        """Optional read of the adapter interface (``RecalculationSource``)."""
         return await recalculated.only_topics(self.client, ticket_id, since, until)
 
     async def list_audit_events(
@@ -429,7 +429,7 @@ class HubSpotAdapter:
                 return ids
 
     async def _notes_newest_first(self, ticket_id: str) -> AsyncIterator[dict[str, Any]]:
-        # Associations, not the Search API: search lags 10-30 s behind writes (EC-05-02).
+        # Associations, not the Search API: search lags 10-30 s behind writes.
         # Every note is checked (newest first), not only the capped timeline window.
         ids = sorted(await self.associated_ids(ticket_id, "notes"), key=_numeric, reverse=True)
         for start in range(0, len(ids), PAGE_LIMIT):
@@ -459,7 +459,7 @@ class HubSpotAdapter:
         return None
 
     async def list_note_correlation_ids(self, ticket_id: str) -> list[str]:
-        """Optional read of the adapter interface (``NoteMarkerSource``, H-10)."""
+        """Optional read of the adapter interface (``NoteMarkerSource``)."""
         notes = [n async for n in self._notes_newest_first(ticket_id)]
         found = (mapper.note_marker(n, self._bot) for n in notes)
         return [marker for marker in found if marker is not None]
@@ -535,7 +535,7 @@ class HubSpotAdapter:
             facts = self._provider({"contact": contact, "company": company, "deals": deals})
         return mapper.customer_context(contact, company, deals, facts)
 
-    # ------------------------------------------------------------------ search (H-17)
+    # ------------------------------------------------------------------ search
     async def search_tickets(self, query: TicketQuery) -> TicketPage:
         return await self._search.search(query)
 
@@ -545,7 +545,7 @@ class HubSpotAdapter:
     async def stage_states(self) -> Mapping[str, TicketState | None]:
         return await self._search.states()
 
-    # ------------------------------------------------------------------ finder (core #103)
+    # ------------------------------------------------------------------ finder
     async def find_ticket_id(self, number: str) -> str | None:
         return await self._customer_tickets.find_id(number)
 
@@ -717,7 +717,7 @@ class HubSpotAdapter:
     ) -> WriteResult:
         return await self._changes.apply(request, still_allowed)
 
-    # ------------------------------------------------------------------ customer replies (H-07)
+    # ------------------------------------------------------------------ customer replies
     async def get_reply_context(
         self, ticket_id: str, own_notes: Collection[str] = ()
     ) -> ReplyContext:

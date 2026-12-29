@@ -1,4 +1,4 @@
-"""Issue #61: the topics that HubSpot adds 40 seconds later do not make a reply outdated."""
+"""The topics that HubSpot adds 40 seconds later do not make a reply outdated."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""H-05 offline tests: the suite loop (ceilings, stops, errors, reports) with fake runs."""
+"""Offline tests: the suite loop (ceilings, stops, errors, reports) with fake runs."""
 
 from __future__ import annotations
 

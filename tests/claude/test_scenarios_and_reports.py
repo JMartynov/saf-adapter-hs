@@ -1,4 +1,4 @@
-"""H-05 offline tests: scenarios, run state, CLI events, reports, emulator fault, CI and docs."""
+"""Offline tests: scenarios, run state, CLI events, reports, emulator fault, CI and docs."""
 
 from __future__ import annotations
 
@@ -305,7 +305,6 @@ def _exit_code(tmp_path: Path, script: str, **env: str) -> tuple[int, str]:
 
 @pytest.mark.parametrize(("code", "is_green"), [("0", True), ("3", False), ("1", False)])
 def test_a_stopped_run_is_never_green(tmp_path: Path, code: str, is_green: bool) -> None:
-    """Issue #44."""
     suite = next(s for s in _steps() if s.get("id") == "suite")
     env = {"INPUT_REPEATS": "1", "REPORT_DIR": "r", "FAKE_CODE": code}
     found, said = _exit_code(tmp_path, suite["run"], **env)

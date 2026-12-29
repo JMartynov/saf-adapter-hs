@@ -1,4 +1,4 @@
-"""Which HubSpot account does a credential belong to, and may we write there? (H-07)
+"""Which HubSpot account does a credential belong to, and may we write there?
 
 The answer always comes from the account itself (``GET /account-info/v3/details``), never from the
 configuration alone. Everything unknown, empty or a placeholder means no.

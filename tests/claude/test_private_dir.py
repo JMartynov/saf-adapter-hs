@@ -1,4 +1,4 @@
-"""H-05: no server secret outlives its session, even after a hard kill of the harness."""
+"""No server secret outlives its session, even after a hard kill of the harness."""
 
 from __future__ import annotations
 

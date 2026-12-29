@@ -1,4 +1,4 @@
-"""Core issue #155: the lists of groups, statuses, priorities and categories have names."""
+"""The lists of groups, statuses, priorities and categories have names."""
 
 from __future__ import annotations
 
