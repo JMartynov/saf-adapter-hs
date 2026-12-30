@@ -32,9 +32,9 @@ from saf_core.replies import (
     ReplyState,
     ReplyStore,
 )
-from saf_core.replies.approvers import PersonApprover
 from saf_core.replies.sender import ReplySender
 from saf_storage_sqlite import init_db
+from saf_testkit.approvers import made_up_approvers
 from test_customer_replies import Bench, make
 
 from saf_adapter_hs.emulator.conversations import EMAIL, LIVE_CHAT
@@ -47,7 +47,6 @@ if "message_ref" not in CanonicalTimelineEntry.model_fields:
 
 TENANT = "tenant_test"
 AUTH = AuthContext(tenant_id=TENANT, acl_scopes=("l1_support",), staff_ref="staff_1")
-APPROVER = PersonApprover("staff_1", b"a" * 32)
 TEXT = "Hello,\n\nplease start it once more and tell us what you see.\n\nBest regards"
 SWITCH = f"tenants:\n  {TENANT}:\n    ai_enabled: true\n    customer_replies_enabled: true\n"
 POLICY: dict[str, Any] = {
@@ -77,7 +76,9 @@ class Office:
         self.runner = AgentRunner(self.adapter, db, core)
         switch = tmp_path / "kill_switch.yaml"
         switch.write_text(SWITCH, encoding="utf-8")
-        config = RepliesConfig(enabled=True, database=tmp_path / "replies.db")
+        people = tmp_path / "approvers.json"
+        config = RepliesConfig(enabled=True, database=tmp_path / "replies.db", approver_file=people)
+        [self.approver] = made_up_approvers(people, "staff_1")
         rules = ReplyRules(AUTH, core, OrgKillSwitch(switch), config)
         gate = ReplyGate(self.adapter, KnowledgeEngine(db), rules, _now)
         records = ReplyRecords(ReplyStore(config.database), AuditTrailWriter(db), TENANT, _now)
@@ -89,8 +90,8 @@ class Office:
         prepared = asyncio.run(self.desk.prepare(self.ticket, DraftReplyProposal(text=TEXT)))
         assert prepared.draft is not None, prepared
         review = asyncio.run(self.sender.review(prepared.draft.reply_id))
-        approval = self.sender.approve(review, APPROVER)
-        sent = asyncio.run(self.sender.send(approval.approval_id, APPROVER))
+        approval = self.sender.approve(review, self.approver)
+        sent = asyncio.run(self.sender.send(approval.approval_id, self.approver))
         assert sent.state == ReplyState.SENT
 
     def until_quiet(self, rounds: int = 6) -> list[RunOutcome]:
