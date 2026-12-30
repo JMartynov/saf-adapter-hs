@@ -88,7 +88,7 @@ When runs with a real model must be repeated: [the rule](claude-mcp-quickstart.m
 | `workflow` | A ticket enters through the HubSpot API; the agent reads it, searches the knowledge base and records a note through the MCP server; HubSpot shows exactly one note and an unchanged ticket. The agent is Claude with `--allow-claude`. Without it, it is a **scripted stand-in, not Claude,** on the emulator, and the check is `SKIP` on live | The quality of the note (that is what the end-to-end runs show). Any reply to the customer: the smoke test has no such step yet and always shows it as `SKIP` |
 
 "Unchanged" compares subject, text, pipeline, stage, priority and owner. The emulator changes the
-modification date when a note is added; whether HubSpot does is not verified until `compare` has run.
+modification date when a note is added; HubSpot does the same (`compare`, 31 December 2026).
 
 ## No garbage
 

@@ -18,7 +18,8 @@ MAX_FILTERS_IN_GROUP = 6
 MAX_FILTERS = 18
 MAX_LIMIT = 200
 MAX_RESULTS = 10_000
-MAX_QUERY = 3_000
+#: Measured on a test portal on 31 December 2026; HubSpot's documents say 3,000.
+MAX_QUERY = 200
 #: Built-in text properties; HubSpot compares them without regard to upper and lower case.
 TEXTS = frozenset({"subject", "content", "name", "domain", "dealname", "email"})
 TIMES = ("hs_lastmodifieddate", "createdate")

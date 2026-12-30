@@ -121,8 +121,7 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
   `hs_attachment_ids`. `download_location` makes `/download` answer with a redirect instead of the file; the emulated
   file host refuses a request that carries the key.
 - **Clock and versions:** a logical clock (one-second steps); every change bumps `hs_lastmodifieddate`, which is the
-  OCC version token. A note on a ticket also bumps the ticket; **whether live HubSpot does this is not verified** until
-  the comparison below has run.
+  OCC version token. A note on a ticket also bumps the ticket; HubSpot does the same (compared on 31 December 2026).
 - **Property history:** kept for `hs_pipeline_stage`, `hs_ticket_priority` and `hubspot_owner_id`, with `sourceId`
   so `list_audit_events` and echo suppression can be tested.
 - **Back-dated seed (emulator only):** after a ticket is created, its `createdate` and the history rows written at
@@ -177,8 +176,9 @@ emulator the same questions and fails when an answer differs:
 uv run python scripts/smoke.py compare --backend live --allow-live-sandbox --allow-writes --env-file <private-config>/.env --config <private-config>/config/hubspot_sandbox.yaml
 ```
 
-**It has not run against a real portal yet**, as of 2026-12-30; it was tested with a simulated one. Run it by hand before
-each release. It creates two marked tickets and one note and deletes them; guards and cleanup are those of the
+**First run against a test portal: 31 December 2026.** One of 41 answers differed: HubSpot refuses a search text with more than 200
+characters, although its documents allow 3,000. The emulator now does the same, and a second run found no
+difference. Run the comparison by hand before each release. It creates two marked tickets and one note and deletes them; guards and cleanup are those of the
 [smoke tests](smoke-tests.md).
 
 | Question | Compared |

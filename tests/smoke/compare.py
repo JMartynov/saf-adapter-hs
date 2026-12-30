@@ -202,8 +202,8 @@ async def _limits(side: Side) -> Facts:
         "2 sort rules": body(1, sorts=[sort, {**sort, "propertyName": NUMBER}]),
         "result 10,000": body(1, after="9999"),
         "result 10,001": body(1, after="10000"),
-        "3,000 characters": body(1, query="z" * 3000),
-        "3,001 characters": body(1, query="z" * 3001),
+        "200 characters": body(1, query="z" * 200),
+        "201 characters": body(1, query="z" * 201),
         "an unknown operator": {
             **body(1),
             "filterGroups": [{"filters": [_filter(NUMBER, "NO_SUCH", "1")]}],

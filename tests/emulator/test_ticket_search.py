@@ -362,7 +362,7 @@ def test_a_client_sends_at_most_five_searches_in_any_second(
         {"limit": -1},
         {"after": "-3"},
         {"after": "x"},
-        {"query": "x" * 3001},
+        {"query": "x" * 201},
         {"filterGroups": [{"filters": [{"propertyName": "subject", "operator": "IN"}]}]},
         {
             "filterGroups": [

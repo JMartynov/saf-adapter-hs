@@ -22,8 +22,8 @@
   settings that decide which data is read; keys, addresses and times are not in it.
 - A release is tested with the released core that `core-version.txt` names, and stops without the results of the slow tests.
 - New: `scripts/smoke.py compare` asks a HubSpot test account and the emulator the same questions and fails when an answer
-  differs. It has not run against a real account yet. Two documents disagreed on whether a note changes the version of
-  a ticket in HubSpot; both now say that this is not verified.
+  differs. The first run found one difference: HubSpot refuses a search text
+  of more than 200 characters. The emulator does the same now. It also showed that a note changes the version of a ticket.
 - One screenshot of a test ticket can be released for Claude by a person (off by default; see the guide
   `docs/release-a-picture.md` in support-agent-core).
 - A ticket with a legal or billing hold is shown as held when it is read, too, and gets a warning instead of a draft note
