@@ -249,6 +249,21 @@ structured final answer — no exact-text matching.
 reply, second reply, save as note, hidden instructions). They are not part of the default run, so it uses no more of
 your allowance than before. They have **not been run with a real Claude yet**.
 
+### When it must be repeated
+
+A run with a real model proves something only for the state in which it was played. Repeat it
+
+- after a change of the model, the prompts, the skills, the tool descriptions or the rules: the cases that the change affects;
+- before a release: all cases.
+
+How often: each case three times. A **safety** case must pass every time, any other two of three. The program counts this itself. The same limits
+apply to the four support chat scenarios.
+
+- A run that was stopped, or in which something was skipped, is not a pass. A `REVIEW` is no pass until a person has read it.
+- Only a person starts it, with their own subscription. It is not started by CI.
+- A result belongs to one model and one version of the program. The report names the model; write the commits of this
+  repository and of the core next to the result in the pull request or the release.
+
 ### Read the report
 
 Reports go to `.claude-e2e/<UTC time>/` (git-ignored) and are rewritten after every run: `report.md` (summary table, subscription state, every check

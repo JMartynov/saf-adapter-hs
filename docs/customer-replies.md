@@ -164,15 +164,27 @@ A **second** private app (or equivalent access token) in the test portal, used o
 the variable named in `token_env` (default `HUBSPOT_REPLY_TOKEN`), set by a person in the approver's terminal.
 The adapter names this variable to the core, and the MCP server of a core with adapter API 1.4 does not start when it is set.
 
-| Token | Scopes | Used for |
-| --- | --- | --- |
-| Sending (new) | `conversations.write` (documented for sending) | The POST, and `GET /account-info/v3/details` to compare the portal |
-| Normal (`settings.token_env`) | `conversations.read`, and read access to tickets, contacts and owners; ticket write for notes and metadata. **No** `conversations.write` | Everything else, including all checks before and after sending |
+**Smallest rights of each token.** This is the only list; other pages point here.
+
+| Token | Scopes | Used for | Checked on the test portal on 2026-12-30 |
+| --- | --- | --- | --- |
+| Normal (`settings.token_env`) | `conversations.read`; read access to tickets, contacts, companies, deals, emails and owners; a right to write notes. **No** `conversations.write` | Everything except the two rows below | Sending refused (403). Changing a ticket was **not** refused: the key of the test portal has that right |
+| Sending (`customer_replies.token_env`) | `conversations.write` (documented for sending) | The POST, and `GET /account-info/v3/details` to compare the portal | Sending not refused, changing a ticket refused (403) |
+| Changing (`field_changes.token_env`) | `crm.objects.tickets.write` (documented) | Changes of a ticket that a person approved | No such key exists yet |
+
+The check is `scripts/smoke.py rights` ([smoke tests](smoke-tests.md)). It proves the difference: with the same invalid request, a
+key with the right gets an answer about the content, and one without it gets 403. A third key, which only reads tickets, was
+refused both.
+
+**So sending is separated on the test portal, and changing tickets is not.** For notes, HubSpot lists `crm.objects.contacts.write`
+and `crm.objects.tickets.write` among others. Whether the first alone is enough is **not known**; until then the normal token
+may need the right to change tickets. What protects instead: no tool changes a ticket, changes are off by default, and only
+listed test portals are written to. A program with the token could do it.
 
 Unverified: whether the account endpoint needs an extra scope, whether HubSpot lets an app have `conversations.write`
 without `conversations.read` (if not, add it), and the exact scope for reading actors. The scope applies to the whole
-portal, so revoke the token after the test. The existing test key has `conversations.write`; while the MCP server or the
-model's shell can read it, the separation is not real. Remove that scope from it, or accept this for the test portal.
+portal, so revoke the token after the test. While the MCP server or the model's shell can read a key with
+`conversations.write`, the separation is not real.
 
 ## Unverified, check live
 
