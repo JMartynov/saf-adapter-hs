@@ -1,0 +1,47 @@
+name: other-systems
+
+# The normal checks use Linux and Python 3.11, the oldest version that is allowed. Every night, and
+# by hand before a release: Windows, and the newest Python version.
+
+on:
+  schedule:
+    - cron: "11 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: other-systems
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: windows-latest, python: "3.11"}
+          - {system: ubuntu-latest, python: "3.15"}
+    defaults:
+      run:
+        working-directory: saf-adapter-hs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: saf-adapter-hs
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
+          ref: ${{ vars.CORE_REF || 'main' }}
+          token: ${{ secrets.CORE_READ_TOKEN || github.token }}
+          path: support-agent-core
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --frozen
+      - run: uv run pytest -q -rs

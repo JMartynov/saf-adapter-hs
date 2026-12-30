@@ -8,6 +8,9 @@ _Status: tested with the emulator and on a HubSpot test account with made-up tic
 replies to real customers are blocked. More to try, from a checkout: the
 [Claude + MCP quick-start](docs/claude-mcp-quickstart.md)._
 
+**Tested systems:** Windows with Python 3.13, by hand. Checks for Linux with Python 3.11, Windows with Python 3.11 and Linux
+with Python 3.15 are ready, but have not run yet.
+
 ## Quick start
 
 Download the files of the newest [core release](https://github.com/JMartynov/support-agent-core/releases) and the `.whl` file
