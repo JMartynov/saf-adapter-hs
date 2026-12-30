@@ -85,6 +85,7 @@ emulator in CI. The compliance report is uploaded as a CI artifact:
 | [examples/claude-mcp/](examples/claude-mcp/) | Ready-to-copy `saf.yaml`, `.mcp.json` (stdio), `mcp-http.json` (HTTP) and Claude Desktop snippets |
 | [Decision records](https://github.com/JMartynov/support-agent-core/blob/main/docs/adr/README.md) | Decisions for all repositories of the project; they are kept in the core |
 | [docs/threats.md](docs/threats.md) | What can happen, what protects against it, which test proves it |
+| [docs/not-proven-yet.md](docs/not-proven-yet.md) | What nobody has tried so far, who settles it and before which event |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | How to contribute, how to report a vulnerability |
 | [Adapter interface](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-interface.md) | The contract this plugin implements (in the core repo) |
 | [ADR-012](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-plugins.md) | Why adapters are plugins; config, compliance tests |

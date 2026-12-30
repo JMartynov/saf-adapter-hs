@@ -157,8 +157,8 @@ The checks CONF-01 to CONF-28 come from the core (`saf_adapter_sdk.conformance`)
 
 On your computer: `SAF_CONFORMANCE_REPORT=report.json uv run pytest tests/emulator/test_adapter.py`.
 
-**State on 2026-12-26:** GitHub does not start the jobs of this repository, because of the account's billing or spending
-limit. Until the owner has solved that, there is no report from CI, and only local runs count.
+**State on 2026-12-30:** GitHub Actions is switched off for this repository. Until the owner switches it on, there is no
+report from CI, and only local runs count.
 
 ## Which HubSpot field fills which field of the interface
 

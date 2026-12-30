@@ -31,6 +31,8 @@ uv run mypy
 
 While you work, the affected tests are enough. `uv run pytest -q` runs all of them and takes much longer.
 
+In the automatic checks a skipped test makes the run red, unless `tests/allowed-skips.toml` allows its reason.
+
 [pre-commit](https://pre-commit.com) runs the quick checks before each commit. It is not part of `uv sync`: install it as
 its page describes, then once in this folder:
 
