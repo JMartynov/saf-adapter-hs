@@ -1,0 +1,16 @@
+# Threats and what protects against them
+
+This page shows for each threat which control exists and which test proves it. It does not repeat how a control works: the
+linked files do. "No test" means that nobody has proved it here; "accepted" means that the program does not protect
+against it. `tests/unit/test_threats.py` checks that every named file and test exists.
+The general threats are in the [core](https://github.com/JMartynov/support-agent-core/blob/main/docs/threats.md).
+
+| Who | What can happen | What protects | Test |
+| --- | --- | --- | --- |
+| A wrong setting | A test writes into a real portal | Only listed test portals; every step checks the portal again | `tests/emulator/test_sim_backend.py::test_tc_05_03_production_portal_is_refused` |
+| A wrong setting | A reply goes to a real customer | Test portal **and** listed test recipient | `tests/emulator/test_portal_allowed_for_replies.py::test_r3_no_live_reply_to_anybody_else_on_a_test_portal` |
+| The model, through the MCP server | It uses the token for sending | The server does not start with that token | `tests/emulator/test_question_to_reply.py::test_the_server_does_not_start_with_the_sending_token` |
+| The model, with the normal token | It sends or changes tickets, because the token has too many rights in HubSpot | No tool does it. Whether HubSpot refuses it depends on the rights of the token | No test: [open](https://github.com/JMartynov/saf-adapter-hs/issues/6) |
+| A changed or false address | The token goes to another host | Only HubSpot's own hosts; a redirect elsewhere is refused | `tests/emulator/test_attachment_downloads.py::test_a_redirect_elsewhere_is_refused` |
+| Anybody who reads the log | They see the token | It is never logged | `tests/emulator/test_adapter.py::test_live_client_never_logs_the_token` |
+| A colleague or a merge, while the reply waits | The reply goes to another person | The recipient is compared again right before sending | `tests/emulator/test_customer_replies.py::test_h07_tc_67_changed_recipient` |

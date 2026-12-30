@@ -80,6 +80,8 @@ emulator in CI. The compliance report is uploaded as a CI artifact:
 | [docs/claude-mcp-quickstart.md](docs/claude-mcp-quickstart.md) | Claude Code / Claude Desktop + MCP server on a persistent emulator: seed, register, 5-step test, reset |
 | [docs/smoke-tests.md](docs/smoke-tests.md) | Smoke tests of the HubSpot API, the MCP server, Claude and the workflow: commands for the emulator and a live test portal, what each check proves |
 | [examples/claude-mcp/](examples/claude-mcp/) | Ready-to-copy `saf.yaml`, `.mcp.json` (stdio), `mcp-http.json` (HTTP) and Claude Desktop snippets |
+| [Decision records](https://github.com/JMartynov/support-agent-core/blob/main/docs/adr/README.md) | Decisions for all repositories of the project; they are kept in the core |
+| [docs/threats.md](docs/threats.md) | What can happen, what protects against it, which test proves it |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | How to contribute, how to report a vulnerability |
 | [Adapter interface](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-interface.md) | The contract this plugin implements (in the core repo) |
 | [ADR-012](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-plugins.md) | Why adapters are plugins; config, compliance tests |

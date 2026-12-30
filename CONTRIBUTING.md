@@ -48,3 +48,12 @@ Conformance Suite v1 before a release.
 - **A change to writing, sending, access rights or deletion:** review in rounds, until a round finds nothing.
 - The same kind of mistake is found twice: look for all other places of this kind before the next round.
 - A finding is still disputed after two rounds: the maintainer decides.
+
+## Updates of actions, images and packages
+
+GitHub proposes newer versions of the pinned actions once a month. Such a proposal is only a hint: the maintainer reads what
+changed, makes the change in an own commit and closes the proposal.
+
+**Look for newer versions by hand before each release**, because nothing reports them: the gitleaks image in the workflows,
+the version of `uv` in `audit.yml`, the hooks in `.pre-commit-config.yaml`. Known holes in Python packages are found by the
+weekly audit.
