@@ -18,6 +18,9 @@
 - The list of changed tickets (`pull_changes`) loses no ticket any more when one changes between two pages. It continues
   from the last time and ticket number and goes back by a minute between two rounds, so a ticket may come twice. No
   program uses the list yet; an old cursor stays valid.
+- It needs adapter API 2.5 of the core, and an older core says so at the start (`SAF_SDK_API_MIN`). Each run records a hash of the
+  settings that decide which data is read; keys, addresses and times are not in it.
+- A release is tested with the released core that `core-version.txt` names, and stops without the results of the slow tests.
 - New: `scripts/smoke.py compare` asks a HubSpot test account and the emulator the same questions and fails when an answer
   differs. It has not run against a real account yet. Two documents disagreed on whether a note changes the version of
   a ticket in HubSpot; both now say that this is not verified.

@@ -44,6 +44,7 @@ from saf_adapter_sdk import (
     ValidationAdapterError,
     WriteResult,
     is_same_version,
+    settings_hash,
     trim_bundle,
 )
 from saf_adapter_sdk.models import TicketState
@@ -182,6 +183,7 @@ class HubSpotAdapter:
             supports_ticket_search=True,
             supports_ticket_finder=True,
             metadata_apply_fields=self._changes.fields,
+            settings_sha256=settings_hash(self.settings.what_is_read()),
         )
 
     # ------------------------------------------------------------------ reads

@@ -23,13 +23,12 @@ git clone https://github.com/JMartynov/support-agent-core
 git clone https://github.com/JMartynov/saf-adapter-hs
 cd saf-adapter-hs
 uv sync --frozen
-uv run python -m saf_testkit.affected --run   # only the tests that your change affects
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy
+uv run python -m saf_testkit.affected --run   # while you work: only the tests that your change affects
+uv run python -m saf_testkit.check            # before a pull request: these tests, lint and types
 ```
 
-While you work, the affected tests are enough. `uv run pytest -q` runs all of them and takes much longer.
+A deleted or shortened test needs `--reason "..."`. Once in a clone, `uv run python -m saf_testkit.check --install` makes git
+ask for a passed result before each push. `uv run pytest -q` runs all of them and takes much longer.
 
 In the automatic checks a skipped test makes the run red, unless `tests/allowed-skips.toml` allows its reason.
 
@@ -55,6 +54,8 @@ Conformance Suite v1 before a release.
 
 GitHub proposes newer versions of the pinned actions once a month. Such a proposal is only a hint: the maintainer reads what
 changed, makes the change in an own commit and closes the proposal.
+
+How to release: [maintaining.md](https://github.com/JMartynov/support-agent-core/blob/main/docs/maintaining.md).
 
 **Look for newer versions by hand before each release**, because nothing reports them: the gitleaks image in the workflows,
 the version of `uv` in `audit.yml`, the hooks in `.pre-commit-config.yaml`. Known holes in Python packages are found by the

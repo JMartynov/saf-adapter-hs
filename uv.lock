@@ -1324,7 +1324,7 @@ dev = [
 
 [[package]]
 name = "saf-adapter-sdk"
-version = "0.7.0"
+version = "0.8.0"
 source = { editable = "../support-agent-core/packages/adapter-sdk" }
 dependencies = [
     { name = "pydantic" },

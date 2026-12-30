@@ -5,7 +5,8 @@ name: claude-e2e
 # pushes: every run uses the owner's Claude subscription allowance. A schedule (e.g. nightly) is a
 # later owner decision; it is deliberately not configured here.
 # Owner setup: the repository secret CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`, a Claude
-# subscription token) and CORE_READ_TOKEN (as in ci.yml). Never set ANTHROPIC_API_KEY here: the
+# subscription token), in the protected environment
+# `real-model`, and CORE_READ_TOKEN (as in ci.yml). Never set ANTHROPIC_API_KEY here: the
 # job and the harness refuse to run with it, so nothing is billed beyond the subscription.
 
 on:
@@ -30,6 +31,7 @@ concurrency:
 jobs:
   claude-e2e:
     runs-on: ubuntu-latest
+    environment: real-model  # protected: the maintainer allows each run
     timeout-minutes: 120
     defaults:
       run:

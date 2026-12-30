@@ -238,6 +238,22 @@ class HubSpotSettings(BaseModel):
         )
         return [*(name for name, wanted in optional if name and wanted), *self.customer_fields]
 
+    def what_is_read(self) -> dict[str, Any]:
+        """The settings that decide which data a run gets. Never a key, an address, a path or an
+        id of the account: the hash of these values is stored with each run."""
+        return {
+            "ticket_properties": sorted(self.extra_ticket_properties()),
+            "acl_scope_property": self.acl_scope_property,
+            "customer_fields": self.customer_fields,
+            "conversations": self.conversations_enabled,
+            "conversation_thread_property": self.conversation_thread_property,
+            "attachment_names": self.attachment_names_enabled,
+            "attachment_downloads": self.attachment_downloads_enabled,
+            "context_provider": self.context_provider,
+            "knowledge_file": self.knowledge_file is not None,
+            "templates_file": self.templates_file is not None,
+        }
+
     def effective_rate_limit(self) -> RateLimitProfile | None:
         """``None``: nobody has set one."""
         return self.rate_limit or self.sandbox().rate_limit
