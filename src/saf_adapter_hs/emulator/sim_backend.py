@@ -155,7 +155,9 @@ class HubSpotSimBackend:
         writes, ``seed``, ``run``, ``verify`` and ``cleanup`` alike."""
         if self._client is None:
             self._precheck()
-            self._client = HubSpotClient(self._http(), preflight=self._portal_check)
+            self._client = HubSpotClient(
+                self._http(), preflight=self._portal_check, rate_limit=self.sandbox.rate_limit
+            )
         return self._client
 
     def adapter(self) -> TicketSystemAdapter:

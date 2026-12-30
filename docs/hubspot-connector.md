@@ -138,7 +138,7 @@ Keys of `adapter.settings` (`HubSpotSettings` in `config.py`). The names are fin
 | `customer_fields` | empty | See [Form fields](#form-fields) |
 | `field_changes` | off | See [Ticket changes after an approval](#ticket-changes-after-an-approval-off-by-default) |
 | `context_provider` | none | `module:function` that adds facts about the customer |
-| `rate_limit` | from `sandbox_config` | Requests per time window and at the same time |
+| `rate_limit` | from `sandbox_config`, else 80 requests in 10 seconds | How many requests each client starts in a time window (`requests_per_window`, `window_sec`), and how many run at the same time (`max_concurrent_requests`). See "Pace of the requests" below |
 | `reconcile_window_sec` | 180 | How long the core looks for a note whose outcome is unknown |
 | `timeout_sec`, `get_max_attempts`, `max_retry_wait_sec` | 15, 3, 10 | Longest wait for the connection and for each piece of an answer; the whole request ends 40 seconds later at the latest. How often and after what longest wait a read is repeated. Writes are never repeated |
 | `base_url` | `https://api.hubapi.com` | Live mode accepts no other address |
@@ -254,6 +254,17 @@ and pass it with `--policy-file`.
   take for ever. A request, from the connection to the last byte, therefore ends after `timeout_sec` + 40 seconds
   [proposed, the same as in the osTicket connector]. A read may then be repeated; a write has an unclear outcome and is not.
   The waits for HubSpot's limits do not count. The download of a file has the time limit of the core instead.
+- **Pace of the requests (2026-12-30):** `rate_limit` really limits the client; before, it was only reported to the core.
+  - It counts for each key: the normal one, the one for replies and the one for changes. Another program with the same key
+    is not seen, so choose a lower value then.
+  - More than 100 requests in ten seconds is refused at the start: that is what HubSpot allows every account. Professional
+    and Enterprise accounts may send 190; the connector does not make use of that. With a window longer than ten seconds
+    the same 100 count, because all of them may start at once.
+  - Whoever would wait longer than 30 seconds gets a `RateLimitError` at once, so avoid a long window with few requests.
+  - A write does not wait for a free place (`max_concurrent_requests`), because nothing may stand between the last look
+    and the write. The download of a file is not counted. `daily_quota` is only passed on to the core.
+  - Without the setting nothing changes: the client keeps to 80 requests in 10 seconds and the core is told 50. The
+    emulator in the same process is not slowed down.
 - **No proxy (2026-12-30):** proxies named in the environment (`HTTPS_PROXY`, `ALL_PROXY`) are not used, because every
   request carries the key. The osTicket connector does the same. If your computer reaches HubSpot only through such a
   proxy, the connector gets no connection: open an issue, a proxy could then become a setting. Certificate authorities

@@ -12,6 +12,9 @@
 - The connector says for certain when a write was **not** sent: no connection could be opened, or a read before the write got
   no answer (`WriteNotSentError`, needs adapter API 2.5 of the core). Every other error of the connection has an unclear
   outcome, now also an error while sending, which counted as "not sent" before.
+- The setting `rate_limit` works: the client keeps to it. Before, it was only reported. **If your `hubspot_sandbox.yaml` or
+  settings name a value, the connector may become slower**, for example with the 50 requests in 10 seconds of the
+  template. More than 100 in 10 seconds is refused. Without the setting nothing changes.
 - One screenshot of a test ticket can be released for Claude by a person (off by default; see the guide
   `docs/release-a-picture.md` in support-agent-core).
 - A ticket with a legal or billing hold is shown as held when it is read, too, and gets a warning instead of a draft note

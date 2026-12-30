@@ -16,7 +16,7 @@ import random
 import re
 import time
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Iterator, Mapping
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, nullcontext
 from dataclasses import dataclass
 from typing import Any
 
@@ -26,6 +26,7 @@ from saf_adapter_sdk import (
     ConnectionFacts,
     NotFoundError,
     RateLimitError,
+    RateLimitProfile,
     TransientNetworkError,
     ValidationAdapterError,
     WriteNotSentError,
@@ -34,7 +35,7 @@ from saf_adapter_sdk import (
 
 from .connection import connection_of
 from .downloads import MAX_REDIRECTS, REDIRECTS, is_same_origin, next_url
-from .pace import RequestPace, SearchPace
+from .pace import Pace, RequestPace, SearchPace
 from .refusals import refusal_names
 
 log = logging.getLogger("saf_adapter_hs.http")
@@ -113,10 +114,12 @@ class HubSpotClient:
         sleep: Sleep = asyncio.sleep,
         preflight: Preflight | None = None,
         total_sec: float = 15.0 + TRANSFER_SEC,
+        rate_limit: RateLimitProfile | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         """``preflight`` runs once before the first request and must pass before any request
         (read or write) leaves this client; a failed preflight blocks every later request too.
-        ``ticket-sim`` uses it for the portal guard."""
+        ``ticket-sim`` uses it for the portal guard. ``rate_limit`` replaces the usual pace."""
         silence_http_library()
         self._http = http
         self._preflight = preflight
@@ -128,7 +131,14 @@ class HubSpotClient:
         self._total_sec = total_sec
         # Nobody shares the emulator in this process, so it need not be slowed down.
         self._pace = SearchPace(1000) if self.connection.emulator else SearchPace()
-        self._requests = None if self.connection.emulator else RequestPace()
+        self._requests: Pace | None = None
+        self._slots: asyncio.Semaphore | None = None
+        if not self.connection.emulator:
+            self._requests = RequestPace()
+            if rate_limit is not None:
+                count, window = rate_limit.requests_per_window, rate_limit.window_sec
+                self._requests = Pace(count, window, clock)
+                self._slots = asyncio.Semaphore(rate_limit.max_concurrent_requests)
         self.write_requests = 0  # every write that left this client (tests count POSTs)
 
     @property
@@ -286,11 +296,16 @@ class HubSpotClient:
     async def _send(
         self, request: _Request, *, guarded: bool = True, booked: bool = False
     ) -> httpx.Response:
-        method, path = request.method, request.path
         if guarded:
             await self._ensure_preflight()
-        if not booked:
-            await self._wait_for_turn(path)
+        if booked:  # no wait between the last look and the write, also not for other requests
+            return await self._exchange(request)
+        async with self._slots or nullcontext():
+            await self._wait_for_turn(request.path)
+            return await self._exchange(request)
+
+    async def _exchange(self, request: _Request) -> httpx.Response:
+        method, path = request.method, request.path
         started = time.perf_counter()
         status = "error"
         try:

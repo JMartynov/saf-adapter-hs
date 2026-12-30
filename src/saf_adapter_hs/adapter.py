@@ -56,6 +56,7 @@ from .client import TRANSFER_SEC, HubSpotClient, before_the_write
 from .config import (
     CHANGE_TOKEN_ENV,
     REPLY_TOKEN_ENV,
+    USUAL_RATE_LIMIT,
     FieldChangeSettings,
     HubSpotSettings,
     ReplySettings,
@@ -108,7 +109,7 @@ class HubSpotAdapter:
         self._guard_live(client)
         self._assoc = sandbox.pipeline_mapping.association_type_ids
         self._pipelines = sandbox.pipeline_mapping
-        self._rate = settings.rate_limit or sandbox.rate_limit
+        self._rate = settings.effective_rate_limit() or USUAL_RATE_LIMIT
         bot = settings.bot_actor_ref or sandbox.bot_actor_ref
         self._bot = None if is_placeholder(bot) else bot
         self._provider = load_provider(settings.context_provider)
@@ -751,6 +752,7 @@ def create_adapter(config: Mapping[str, Any]) -> HubSpotAdapter:
             get_max_attempts=settings.get_max_attempts,
             max_retry_wait_sec=settings.max_retry_wait_sec,
             total_sec=settings.timeout_sec + TRANSFER_SEC,
+            rate_limit=settings.effective_rate_limit(),
         )
 
     def later(
