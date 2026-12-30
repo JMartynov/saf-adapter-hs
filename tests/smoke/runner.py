@@ -15,6 +15,7 @@ from pathlib import Path
 from .agents import AgentDriver
 from .checks import Context, check_claude, check_hubspot, check_mcp, check_workflow, remove
 from .claude import DEFAULT_MODEL, MODELS, GuardedClaude
+from .compare import check_compare
 from .keys import read_key
 from .lock import state_lock
 from .manifest import Run, unfinished_runs
@@ -30,7 +31,7 @@ CHECKS: dict[str, Callable[[Context], Awaitable[None]]] = {
     "workflow": check_workflow,
 }
 #: Not a part of ``all``: these are asked for by name.
-EXTRA = {"rights": check_rights}
+EXTRA = {"rights": check_rights, "compare": check_compare}
 VARIABLE = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
 INTERRUPTED = 130
 

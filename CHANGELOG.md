@@ -18,6 +18,9 @@
 - The list of changed tickets (`pull_changes`) loses no ticket any more when one changes between two pages. It continues
   from the last time and ticket number and goes back by a minute between two rounds, so a ticket may come twice. No
   program uses the list yet; an old cursor stays valid.
+- New: `scripts/smoke.py compare` asks a HubSpot test account and the emulator the same questions and fails when an answer
+  differs. It has not run against a real account yet. Two documents disagreed on whether a note changes the version of
+  a ticket in HubSpot; both now say that this is not verified.
 - One screenshot of a test ticket can be released for Claude by a person (off by default; see the guide
   `docs/release-a-picture.md` in support-agent-core).
 - A ticket with a legal or billing hold is shown as held when it is read, too, and gets a warning instead of a draft note
