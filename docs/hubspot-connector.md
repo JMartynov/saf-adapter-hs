@@ -140,7 +140,7 @@ Keys of `adapter.settings` (`HubSpotSettings` in `config.py`). The names are fin
 | `context_provider` | none | `module:function` that adds facts about the customer |
 | `rate_limit` | from `sandbox_config` | Requests per time window and at the same time |
 | `reconcile_window_sec` | 180 | How long the core looks for a note whose outcome is unknown |
-| `timeout_sec`, `get_max_attempts`, `max_retry_wait_sec` | 15, 3, 10 | Time limit of a request; how often and after what longest wait a read is repeated. Writes are never repeated |
+| `timeout_sec`, `get_max_attempts`, `max_retry_wait_sec` | 15, 3, 10 | Longest wait for the connection and for each piece of an answer; the whole request ends 40 seconds later at the latest. How often and after what longest wait a read is repeated. Writes are never repeated |
 | `base_url` | `https://api.hubapi.com` | Live mode accepts no other address |
 
 ## Conformance Suite in CI
@@ -246,6 +246,14 @@ and pass it with `--policy-file`.
   `get_max_attempts`, honouring `Retry-After` (capped by `max_retry_wait_sec`); writes are sent once. A write that
   times out raises `WriteTimeoutUnknownOutcome`; the caller reconciles with `find_note_by_correlation_id`. Logs hold
   only method, path template, status and latency.
+- **Time limit of a whole request (2026-12-30):** `timeout_sec` counts for each piece of an answer, so a slow answer could
+  take for ever. A request, from the connection to the last byte, therefore ends after `timeout_sec` + 40 seconds
+  [proposed, the same as in the osTicket connector]. A read may then be repeated; a write has an unclear outcome and is not.
+  The waits for HubSpot's limits do not count. The download of a file has the time limit of the core instead.
+- **No proxy (2026-12-30):** proxies named in the environment (`HTTPS_PROXY`, `ALL_PROXY`) are not used, because every
+  request carries the key. The osTicket connector does the same. If your computer reaches HubSpot only through such a
+  proxy, the connector gets no connection: open an issue, a proxy could then become a setting. Certificate authorities
+  from `SSL_CERT_FILE` or `SSL_CERT_DIR` still count.
 - **Notes:** `add_internal_note` checks the version (OCC), looks for an existing note with the `[ref:<correlation_id>]`
   anchor, posts once, then reads it back; a missing note raises `SilentWriteFailureError`. Any other error
   after the POST was sent (read-back 429, auth, not found, version read) is also raised as `SilentWriteFailureError`

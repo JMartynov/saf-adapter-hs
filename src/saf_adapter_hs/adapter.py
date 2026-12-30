@@ -52,7 +52,7 @@ from saf_adapter_sdk.search import StatusCount, TicketPage, TicketQuery
 
 from . import SAF_SDK_API_MAJOR, mapper, recalculated, settle
 from .attachments import ATTACHMENT_IDS, attachment_meta, is_file_id, with_short_names
-from .client import HubSpotClient
+from .client import TRANSFER_SEC, HubSpotClient
 from .config import (
     CHANGE_TOKEN_ENV,
     REPLY_TOKEN_ENV,
@@ -62,6 +62,7 @@ from .config import (
     is_placeholder,
     parse_settings,
 )
+from .connection import live_http
 from .cursor import decode_cursor, encode_cursor
 from .customer_tickets import CustomerTickets
 from .exports import knowledge_items, load_provider, templates
@@ -735,11 +736,7 @@ def _live_http(settings: HubSpotSettings, token_env: str) -> httpx.AsyncClient:
     token = os.environ.get(token_env, "")
     if not token:
         raise AuthError(f"environment variable {token_env} is not set")
-    return httpx.AsyncClient(
-        base_url=settings.base_url,
-        timeout=httpx.Timeout(settings.timeout_sec),
-        headers={"Authorization": f"Bearer {token}"},
-    )
+    return live_http(settings.base_url, token, settings.timeout_sec)
 
 
 def create_adapter(config: Mapping[str, Any]) -> HubSpotAdapter:
@@ -751,6 +748,7 @@ def create_adapter(config: Mapping[str, Any]) -> HubSpotAdapter:
             http,
             get_max_attempts=settings.get_max_attempts,
             max_retry_wait_sec=settings.max_retry_wait_sec,
+            total_sec=settings.timeout_sec + TRANSFER_SEC,
         )
 
     def later(

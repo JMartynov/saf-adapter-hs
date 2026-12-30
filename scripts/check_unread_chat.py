@@ -133,7 +133,12 @@ def main(
     headers = {"Authorization": f"Bearer {key}"}
     try:
         with httpx.Client(
-            base_url=BASE_URL, headers=headers, timeout=20, transport=transport
+            base_url=BASE_URL,
+            headers=headers,
+            timeout=20,
+            transport=transport,
+            verify=httpx.create_ssl_context(),
+            trust_env=False,  # a proxy from the environment would see where the key goes
         ) as http:
             print("\n".join(run(http, key, args.portal, args.tickets)))
     except CheckError as exc:

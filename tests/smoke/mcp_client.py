@@ -39,7 +39,7 @@ PASSED_VARS = (
     "LANG",
     "LC_ALL",
     "SAF_AI_ENABLED",
-    # the same way to HubSpot as this process has: proxy and certificate authorities
+    # The certificate authorities of this process. The connector ignores the proxies.
     "HTTP_PROXY",
     "HTTPS_PROXY",
     "ALL_PROXY",

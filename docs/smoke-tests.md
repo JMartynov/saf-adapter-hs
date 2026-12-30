@@ -166,7 +166,7 @@ a value.
   file once the server is connected.
 - The MCP server's process gets a short list of variables plus the key, nothing else: system paths and language,
   `SAF_AI_ENABLED`, and the proxy and certificate settings that this process uses too (`HTTP_PROXY`, `HTTPS_PROXY`,
-  `ALL_PROXY`, `NO_PROXY`, `SSL_CERT_FILE`, `SSL_CERT_DIR`). A proxy address with a password in it is therefore passed
+  `ALL_PROXY`, `NO_PROXY`, `SSL_CERT_FILE`, `SSL_CERT_DIR`). The connector itself uses no proxy. A proxy address with a password in it is therefore passed
   on as well. With Claude, the Claude Code process starts the server and decides what else it passes on.
 - The smoke test's guard runs first. The MCP server gets the same key and configuration, and its adapter checks the portal
   id against both lists again before its first live write. It does not check before reading.

@@ -4,6 +4,7 @@
   bounded backoff with jitter.
 * Writes are sent exactly once: a timeout or lost connection raises
   ``WriteTimeoutUnknownOutcome``; 5xx raises ``TransientNetworkError`` without a retry.
+* A whole request has a time limit; a request that reaches it counts as one without an answer.
 * Logs carry only method, path template, status and latency; never tokens or bodies.
 """
 
@@ -48,6 +49,9 @@ def silence_http_library() -> None:
 
 
 CHUNK_BYTES = 64 * 1024
+#: The limit of ``httpx`` counts for each piece of an answer: a slow answer could take for ever.
+#: The whole request gets this in addition [proposed, as in the osTicket connector].
+TRANSFER_SEC = 40.0
 RETRY_STATUS = frozenset({429, 502, 503, 504})
 _ID_RE = re.compile(r"/\d+(?=/|$)")
 
@@ -95,6 +99,7 @@ class HubSpotClient:
         max_retry_wait_sec: float = 10.0,
         sleep: Sleep = asyncio.sleep,
         preflight: Preflight | None = None,
+        total_sec: float = 15.0 + TRANSFER_SEC,
     ) -> None:
         """``preflight`` runs once before the first request and must pass before any request
         (read or write) leaves this client; a failed preflight blocks every later request too.
@@ -107,6 +112,7 @@ class HubSpotClient:
         self._attempts = get_max_attempts
         self._max_wait = max_retry_wait_sec
         self._sleep = sleep
+        self._total_sec = total_sec
         # Nobody shares the emulator in this process, so it need not be slowed down.
         self._pace = SearchPace(1000) if self.connection.emulator else SearchPace()
         self._requests = None if self.connection.emulator else RequestPace()
@@ -273,9 +279,10 @@ class HubSpotClient:
         started = time.perf_counter()
         status = "error"
         try:
-            response = await self._http.request(
-                method, path, params=request.params, json=request.json
-            )
+            async with self._whole_request():
+                response = await self._http.request(
+                    method, path, params=request.params, json=request.json
+                )
             status = str(response.status_code)
             return response
         finally:
@@ -286,6 +293,15 @@ class HubSpotClient:
                 status,
                 (time.perf_counter() - started) * 1000,
             )
+
+    @asynccontextmanager
+    async def _whole_request(self) -> AsyncIterator[None]:
+        """Too long is the same as a lost answer. Cancelling from outside stays what it is."""
+        try:
+            async with asyncio.timeout(self._total_sec):
+                yield
+        except TimeoutError:
+            raise httpx.ReadTimeout("the whole answer took too long") from None
 
     def _backoff(self, attempt: int, retry_after: str | None) -> float:
         if retry_after is not None:
