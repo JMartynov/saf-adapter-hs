@@ -131,6 +131,33 @@ def test_a_lower_setting_slows_the_client_down() -> None:
     assert max(sum(1 for t in sent if s <= t < s + 10) for s in sent) == 7
 
 
+def test_nobody_waits_without_end_for_a_free_place(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("saf_adapter_hs.pace.MAX_WAIT_SEC", 0.05)
+
+    async def slow(_: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.5)
+        return httpx.Response(200, json={})
+
+    async def run() -> None:
+        http = httpx.AsyncClient(transport=httpx.MockTransport(slow), base_url="https://x.test")
+        client = HubSpotClient(http, rate_limit=_limited(50, at_once=1))
+        reads = [client.read("GET", "/x") for _ in range(3)]
+        first, *others = await asyncio.gather(*reads, return_exceptions=True)
+        assert first == {} and all(isinstance(e, RateLimitError) for e in others)
+        assert await client.read("GET", "/x") == {}  # the place is free again
+
+    asyncio.run(run())
+
+
+def test_a_wrong_sandbox_file_gives_an_error_without_its_content(tmp_path: Path) -> None:
+    file = tmp_path / "sandbox.yaml"
+    data = {"rate_limit": _limited(150).model_dump(), "portal_guard": {"secret_part": "123"}}
+    file.write_text(yaml.safe_dump(data), encoding="utf-8")
+    with pytest.raises(ValidationAdapterError, match="invalid hubspot sandbox file") as error:
+        SandboxConfig.load(file)
+    assert "123" not in str(error.value) and error.value.__suppress_context__
+
+
 def test_no_more_requests_than_configured_run_at_the_same_time() -> None:
     running, most = 0, 0
 

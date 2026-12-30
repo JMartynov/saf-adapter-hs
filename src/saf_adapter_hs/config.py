@@ -81,7 +81,10 @@ class SandboxConfig(BaseModel):
     @classmethod
     def load(cls, path: Path) -> SandboxConfig:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        return cls.model_validate(data)
+        try:
+            return cls.model_validate(data)
+        except ValidationError as exc:
+            raise _invalid("invalid hubspot sandbox file", exc) from None
 
 
 class EmulatorSettings(BaseModel):
@@ -266,10 +269,13 @@ def parse_settings(config: Mapping[str, Any]) -> HubSpotSettings:
     try:
         return HubSpotSettings.model_validate(dict(config))
     except ValidationError as exc:
-        fields = ", ".join(
-            ".".join(str(p) for p in e["loc"]) or e["msg"] for e in exc.errors()
-        )  # a message without a place is one of ours and holds no value
-        raise ValidationAdapterError(f"invalid hubspot adapter settings: {fields}") from None
+        raise _invalid("invalid hubspot adapter settings", exc) from None
+
+
+def _invalid(what: str, exc: ValidationError) -> ValidationAdapterError:
+    """Names the fields only. A message without a place is one of ours and holds no value."""
+    fields = ", ".join(".".join(str(p) for p in e["loc"]) or e["msg"] for e in exc.errors())
+    return ValidationAdapterError(f"{what}: {fields}")
 
 
 LIVE_API_HOST = "api.hubapi.com"

@@ -265,7 +265,8 @@ and pass it with `--policy-file`.
   - More than 100 requests in ten seconds is refused at the start: that is what HubSpot allows every account. Professional
     and Enterprise accounts may send 190; the connector does not make use of that. With a window longer than ten seconds
     the same 100 count, because all of them may start at once.
-  - Whoever would wait longer than 30 seconds gets a `RateLimitError` at once, so avoid a long window with few requests.
+  - Whoever would wait longer than 30 seconds in the queue gets a `RateLimitError` at once, and so does whoever waited 30 seconds
+    for a free place (`max_concurrent_requests`). So avoid a long window with few requests.
   - A write does not wait for a free place (`max_concurrent_requests`), because nothing may stand between the last look
     and the write. The download of a file is not counted. `daily_quota` is only passed on to the core.
   - Without the setting nothing changes: the client keeps to 80 requests in 10 seconds and the core is told 50. The

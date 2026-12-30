@@ -16,7 +16,7 @@ import random
 import re
 import time
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Iterator, Mapping
-from contextlib import asynccontextmanager, contextmanager, nullcontext
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from typing import Any
 
@@ -33,6 +33,7 @@ from saf_adapter_sdk import (
     WriteTimeoutUnknownOutcome,
 )
 
+from . import pace
 from .connection import connection_of
 from .downloads import MAX_REDIRECTS, REDIRECTS, is_same_origin, next_url
 from .pace import Pace, RequestPace, SearchPace
@@ -300,9 +301,25 @@ class HubSpotClient:
             await self._ensure_preflight()
         if booked:  # no wait between the last look and the write, also not for other requests
             return await self._exchange(request)
-        async with self._slots or nullcontext():
+        async with self._place():
             await self._wait_for_turn(request.path)
             return await self._exchange(request)
+
+    @asynccontextmanager
+    async def _place(self) -> AsyncIterator[None]:
+        """One of the places for requests at the same time, and no endless wait for it."""
+        if self._slots is None:
+            yield
+            return
+        try:
+            async with asyncio.timeout(pace.MAX_WAIT_SEC):
+                await self._slots.acquire()
+        except TimeoutError:
+            raise RateLimitError(retry_after_sec=pace.MAX_WAIT_SEC) from None
+        try:
+            yield
+        finally:
+            self._slots.release()
 
     async def _exchange(self, request: _Request) -> httpx.Response:
         method, path = request.method, request.path
