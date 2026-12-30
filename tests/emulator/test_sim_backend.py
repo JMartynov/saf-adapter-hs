@@ -166,12 +166,17 @@ def test_tc_05_03_live_needs_the_flag(tmp_path: Path, monkeypatch: pytest.Monkey
     assert emulator.requests == []
 
 
+@pytest.mark.parametrize(
+    ("allowed", "forbidden"),
+    [("2000002", "9000009"), ("9000009", "9000009"), ("2000002", "7000007")],
+    ids=["forbidden", "forbidden although allowed", "in no list"],
+)
 def test_tc_05_03_production_portal_is_refused(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, allowed: str, forbidden: str
 ) -> None:
     monkeypatch.setenv("HUBSPOT_SANDBOX_TOKEN", "pat-na1-FAKE-0000")
     emulator = HubSpotEmulator(portal_id="9000009")  # the token points at production
-    cfg = _sandbox_yaml(tmp_path, allowed="2000002", forbidden="9000009")
+    cfg = _sandbox_yaml(tmp_path, allowed, forbidden)
     backend = _live_backend(tmp_path, emulator, config_file=cfg, allow_live=True)
     with pytest.raises(SandboxGuardError):
         run(backend.seed(MINI_SUITE, "g2"))

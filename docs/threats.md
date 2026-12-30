@@ -5,12 +5,16 @@ linked files do. "No test" means that nobody has proved it here; "accepted" mean
 against it. `tests/unit/test_threats.py` checks that every named file and test exists.
 The general threats are in the [core](https://github.com/JMartynov/support-agent-core/blob/main/docs/threats.md).
 
+On 2026-12-30 the main protections of each line with a test were taken out, one at a time, and at least one test named in
+that line failed. Where two protections cover the same case, it may fail only when both are missing. A part
+of a line that no named test covers has not been tried. A new line needs the same trial.
+
 | Who | What can happen | What protects | Test |
 | --- | --- | --- | --- |
-| A wrong setting | A test writes into a real portal | Only listed test portals; every step checks the portal again | `tests/emulator/test_sim_backend.py::test_tc_05_03_production_portal_is_refused` |
-| A wrong setting | A reply goes to a real customer | Test portal **and** listed test recipient | `tests/emulator/test_portal_allowed_for_replies.py::test_r3_no_live_reply_to_anybody_else_on_a_test_portal` |
+| A wrong setting | A test writes into a real portal | Only listed test portals; every step checks the portal again | `tests/emulator/test_sim_backend.py::test_tc_05_03_production_portal_is_refused`, `tests/emulator/test_sim_backend.py::test_tc_05_03_every_step_checks_the_portal` |
+| A wrong setting | A reply goes to a real customer | Test portal **and** listed test recipient | `tests/emulator/test_portal_allowed_for_replies.py::test_r3_no_live_reply_to_anybody_else_on_a_test_portal`, `tests/emulator/test_portal_allowed_for_replies.py::test_r3_no_live_reply_without_a_proven_test_portal` |
 | The model, through the MCP server | It uses the token for sending | The server does not start with that token | `tests/emulator/test_question_to_reply.py::test_the_server_does_not_start_with_the_sending_token` |
-| The model, with the normal token | It sends or changes tickets, because the token has too many rights in HubSpot | No tool does it. HubSpot refuses it only if the token lacks the right: `scripts/smoke.py rights` shows it. On our test portal sending is refused, **changing a ticket is not** | `tests/live/test_smoke_rights.py::test_any_other_answer_is_no_pass` |
-| A changed or false address | The token goes to another host | Only HubSpot's own hosts; a redirect elsewhere is refused | `tests/emulator/test_attachment_downloads.py::test_a_redirect_elsewhere_is_refused` |
+| The model, with the normal token | It sends or changes tickets, because the token has too many rights in HubSpot | No tool does it. HubSpot refuses it only if the token lacks the right: `scripts/smoke.py rights` shows it. On our test portal sending is refused, **changing a ticket is not** | `tests/live/test_smoke_rights.py::test_any_other_answer_is_no_pass`, `tests/emulator/test_replies_through_mcp.py::test_h07_tc_80_prepare_approve_and_send_across_processes` |
+| A changed or false address | The token goes to another host | Only HubSpot's own hosts; a redirect elsewhere is refused | `tests/emulator/test_attachment_downloads.py::test_a_redirect_elsewhere_is_refused`, `tests/emulator/test_attachment_downloads.py::test_the_key_goes_to_the_api_only` |
 | Anybody who reads the log | They see the token | It is never logged | `tests/emulator/test_adapter.py::test_live_client_never_logs_the_token` |
-| A colleague or a merge, while the reply waits | The reply goes to another person | The recipient is compared again right before sending | `tests/emulator/test_customer_replies.py::test_h07_tc_67_changed_recipient` |
+| A colleague or a merge, while the reply waits | The reply goes to another person | The recipient is compared again when sending; a change of the ticket or a new message stops it until right before that | `tests/emulator/test_customer_replies.py::test_h07_tc_67_changed_recipient`, `tests/emulator/test_customer_replies.py::test_h07_tc_64_version_race_on_the_last_check` |

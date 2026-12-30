@@ -16,4 +16,3 @@ are set; "by when" names the event before which a point has to be settled.
 | The link to the ticket chat, clicked in a HubSpot ticket ([guide](chat-link-in-the-ticket.md), [core #3](https://github.com/JMartynov/support-agent-core/issues/3)) | Maintainer | Before the first release |
 | The automatic checks on GitHub: none has run there yet ([core #45](https://github.com/JMartynov/support-agent-core/issues/45)) | Maintainer | When GitHub Actions is switched on |
 | The support chat scenarios (`--suite chat`) with a real Claude ([guide](claude-mcp-quickstart.md)) | Maintainer | Before the first release |
-| Whether each test in the [list of threats](threats.md) fails when its protection is removed | Maintainer | Before the first real customer |
