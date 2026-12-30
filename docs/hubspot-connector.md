@@ -145,7 +145,7 @@ Keys of `adapter.settings` (`HubSpotSettings` in `config.py`). The names are fin
 
 ## Conformance Suite in CI
 
-The checks CONF-01 to CONF-30 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
+The checks CONF-01 to CONF-31 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
 [adapter-plugins.md](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-plugins.md).
 
 1. The workflow `.github/workflows/ci.yml`, job `python`, runs on every pull request, on `main` and every night. It checks
@@ -250,6 +250,11 @@ and pass it with `--policy-file`.
   sending, a broken answer and the total time limit. Before 2026-12-30 an error while sending counted as "not sent".
   A 5xx answer to a write stays `TransientNetworkError`, which says nothing about the outcome. Logs hold
   only method, path template, status and latency.
+- **List of changed tickets (`changes.py`, 2026-12-30):** `pull_changes` continues from the time of the last change, never
+  from a position, because a changed ticket moves to the end and the others move up. HubSpot sorts by one property only, so
+  if one moment fills a page, its tickets are read by their number. A new round goes back by one minute [proposed], because
+  HubSpot's search shows a change late (10 to 30 seconds were seen after a seed; the delay is not measured). A ticket may come
+  twice; the caller ignores what it knows. No program uses the list yet.
 - **Time limit of a whole request (2026-12-30):** `timeout_sec` counts for each piece of an answer, so a slow answer could
   take for ever. A request, from the connection to the last byte, therefore ends after `timeout_sec` + 40 seconds
   [proposed, the same as in the osTicket connector]. A read may then be repeated; a write has an unclear outcome and is not.

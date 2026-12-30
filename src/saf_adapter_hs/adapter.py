@@ -24,7 +24,6 @@ from saf_adapter_sdk import (
     CapabilityNotSupportedError,
     ChangeBatch,
     ChangeDisplay,
-    ChangedTicket,
     ConnectionFacts,
     FieldChange,
     MetadataChangeRequest,
@@ -50,7 +49,7 @@ from saf_adapter_sdk import (
 from saf_adapter_sdk.models import TicketState
 from saf_adapter_sdk.search import StatusCount, TicketPage, TicketQuery
 
-from . import SAF_SDK_API_MAJOR, mapper, recalculated, settle
+from . import SAF_SDK_API_MAJOR, changes, mapper, recalculated, settle
 from .attachments import ATTACHMENT_IDS, attachment_meta, is_file_id, with_short_names
 from .client import TRANSFER_SEC, HubSpotClient, before_the_write
 from .config import (
@@ -64,7 +63,6 @@ from .config import (
     parse_settings,
 )
 from .connection import live_http
-from .cursor import decode_cursor, encode_cursor
 from .customer_tickets import CustomerTickets
 from .exports import knowledge_items, load_provider, templates
 from .field_changes import FieldChanges
@@ -188,47 +186,7 @@ class HubSpotAdapter:
 
     # ------------------------------------------------------------------ reads
     async def pull_changes(self, cursor: str | None) -> ChangeBatch:
-        state = decode_cursor(cursor)
-        body: dict[str, Any] = {
-            "filterGroups": [
-                {
-                    "filters": [
-                        {
-                            "propertyName": "hs_lastmodifieddate",
-                            "operator": "GTE",
-                            "value": str(int(state.get("since") or 0)),
-                        }
-                    ]
-                }
-            ],
-            "sorts": [{"propertyName": "hs_lastmodifieddate", "direction": "ASCENDING"}],
-            "properties": ["hs_lastmodifieddate"],
-            "limit": PAGE_LIMIT,
-        }
-        if state.get("after"):
-            body["after"] = state["after"]
-        data = await self.client.read("POST", f"{TICKETS}/search", json=body)
-        results = data.get("results") or []
-        items = [
-            ChangedTicket(
-                ticket_id=str(r["id"]),
-                updated_at=mapper.parse_time(r["properties"]["hs_lastmodifieddate"]),
-                version_token=mapper.version_of(r),
-            )
-            for r in results
-        ]
-        after = ((data.get("paging") or {}).get("next") or {}).get("after")
-        if after:
-            return ChangeBatch(
-                items=items,
-                has_more=True,
-                next_cursor=encode_cursor({"since": state.get("since"), "after": after}),
-            )
-        newest = max((i.updated_at for i in items), default=None)
-        since = int(newest.timestamp() * 1000) if newest else state.get("since") or 0
-        return ChangeBatch(
-            items=items, has_more=False, next_cursor=encode_cursor({"since": since, "after": None})
-        )
+        return await changes.pull(self.client, cursor)
 
     async def read_ticket(self, ticket_id: str) -> dict[str, Any]:
         return await self._ticket(ticket_id)

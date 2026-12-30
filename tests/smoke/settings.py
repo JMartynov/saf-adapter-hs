@@ -61,7 +61,7 @@ class Options:
 
 def _fields(exc: ValidationError) -> str:
     """Names only: pydantic's own text repeats the values."""
-    return ", ".join(".".join(str(p) for p in e["loc"]) for e in exc.errors())
+    return ", ".join(".".join(str(p) for p in e["loc"]) or e["msg"] for e in exc.errors())
 
 
 def load_sandbox(path: Path | None) -> SandboxConfig:
