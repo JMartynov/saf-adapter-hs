@@ -21,4 +21,4 @@ revoke and rotate it first, then remove it from the repository, then record the 
 CI uses the emulator only. Live access needs explicit flags and passes the live-system guards described in
 `docs/`. Never commit tokens, portal/instance IDs or real ticket data.
 
-Response targets (acknowledgement, fix timelines) are not yet defined.
+Reports are read by the maintainer. This is a free project without a guarantee, so no response or fix time is promised.
