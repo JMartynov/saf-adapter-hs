@@ -1,0 +1,12 @@
+# Tests that may be skipped in the automatic checks. Any other skipped test makes the run red.
+# How it works: packages/testkit/src/saf_testkit/allowed_skips.py in support-agent-core
+
+[[skip]]
+reason = "is Linux-only"
+why = "Windows stops a process tree in another way"
+on = ["win32"]
+
+[[skip]]
+reason = "bash is needed to run a step of the workflow"
+why = "The step runs on Linux only, and the job ci tests it there"
+on = ["win32"]

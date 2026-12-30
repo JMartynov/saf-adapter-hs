@@ -44,7 +44,7 @@ jobs:
           [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::tag $GITHUB_REF_NAME, version $version"; exit 1; }
       - name: Which core was tested?
         run: echo "support-agent-core $(git -C ../support-agent-core rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-      - run: uv run pytest -q -rs
+      - run: uv run pytest -q -rs -p saf_testkit.allowed_skips --allowed-skips tests/allowed-skips.toml
       - name: Does it work in an empty folder?
         run: uv run python ../support-agent-core/scripts/check_clean_install.py .
       - run: uv build --wheel -o dist .
