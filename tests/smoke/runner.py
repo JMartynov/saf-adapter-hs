@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import re
 import tempfile
 from collections.abc import Awaitable, Callable, Coroutine, Sequence
 from contextlib import AbstractContextManager, nullcontext
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -18,6 +20,7 @@ from .lock import state_lock
 from .manifest import Run, unfinished_runs
 from .portal import Portal
 from .report import Abort, Report, SmokeError, explain
+from .rights import check_rights
 from .settings import KNOWLEDGE, ROOT, Options, close, connect, load_sandbox
 
 CHECKS: dict[str, Callable[[Context], Awaitable[None]]] = {
@@ -26,12 +29,15 @@ CHECKS: dict[str, Callable[[Context], Awaitable[None]]] = {
     "claude": check_claude,
     "workflow": check_workflow,
 }
+#: Not a part of ``all``: these are asked for by name.
+EXTRA = {"rights": check_rights}
+VARIABLE = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
 INTERRUPTED = 130
 
 
 def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="smoke.py", description=__doc__)
-    parser.add_argument("what", choices=[*CHECKS, "all", "cleanup"])
+    parser.add_argument("what", choices=[*CHECKS, *EXTRA, "all", "cleanup"])
     parser.add_argument("--backend", choices=("emulator", "live"), default="emulator")
     parser.add_argument("--allow-live-sandbox", action="store_true", help="required for live")
     parser.add_argument(
@@ -44,6 +50,10 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     )
     parser.add_argument("--claude-model", choices=MODELS, default=DEFAULT_MODEL)
     parser.add_argument("--env-file", type=Path, help="file with the HubSpot key (live only)")
+    parser.add_argument(
+        "--key-variable",
+        help="rights only: the variable with the key, if it is not the one in --config",
+    )
     parser.add_argument("--config", type=Path, help="hubspot_sandbox.yaml (live only)")
     parser.add_argument("--state-dir", type=Path, default=ROOT / "state" / "smoke")
     parser.add_argument("--knowledge", type=Path, default=KNOWLEDGE, help="articles as JSONL")
@@ -51,7 +61,14 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--apply", action="store_true", help="cleanup: really delete (default: only list)"
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.key_variable is not None:
+        # Another check would hand the key to the MCP server and to Claude.
+        if args.what != "rights":
+            parser.error("--key-variable is only for the check rights")
+        if not VARIABLE.fullmatch(args.key_variable):  # perhaps the key itself: never shown
+            parser.error("--key-variable needs the name of a variable, such as MY_KEY")
+    return args
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -66,6 +83,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             allow_live=args.allow_live_sandbox,
             allow_writes=args.allow_writes,
             env_file=args.env_file,
+            key_variable=args.key_variable,
             config=args.config,
             knowledge=args.knowledge,
             time_limit=args.time_limit,
@@ -133,7 +151,7 @@ async def _run_check(ctx: Context, name: str) -> None:
         ctx.report.skipped(name, "all steps", "no accepted connection to HubSpot")
         return
     try:
-        await CHECKS[name](ctx)
+        await (CHECKS | EXTRA)[name](ctx)
     except Exception as exc:
         ctx.report.failed(name, "run", explain(exc))
 
@@ -144,8 +162,11 @@ async def open_portal(ctx: Context) -> Portal | None:
         if options.live:
             with report.step("connection", "key and portal id are set"):
                 auth = load_sandbox(options.config).auth
-                variable = str(auth.get("token_env_var", "HUBSPOT_SANDBOX_TOKEN"))
-                ctx.key = read_key(options.env_file, variable, report)
+                usual = str(auth.get("token_env_var", "HUBSPOT_SANDBOX_TOKEN"))
+                chosen = options.key_variable or usual
+                key = read_key(options.env_file, chosen, report)
+                # the adapter looks for it under the usual name
+                ctx.key = replace(key, variable=usual, env={usual: key.env[chosen]})
         else:
             report.skipped("connection", "key and portal id are set", "the emulator needs no key")
         with report.step("connection", "the portal guard accepts the portal") as detail:

@@ -35,6 +35,14 @@ What must be set before (the run names whatever is missing):
 | `--config` | `portal_guard.forbidden_prod_portal_ids`: the real id of the production portal. The guard refuses an empty list and anything but numbers in both lists, and there is no bypass |
 | `--config` | `pipeline_mapping`: pipeline, stage and the association types ticket→contact, ticket→company, contact→company, note→ticket |
 
+**What may a key do?** This sends two requests that HubSpot cannot carry out, so it needs no `--allow-writes`:
+
+```bash
+uv run python scripts/smoke.py rights --backend live --allow-live-sandbox --env-file <private-config>/.env --config <private-config>/config/hubspot_sandbox.yaml
+```
+
+Add `--key-variable NAME` for another key of the file. On the emulator the check is only skipped.
+
 Only the two named variables are read from the file; without `--env-file` they come from the environment.
 
 ### With real Claude
@@ -65,6 +73,8 @@ the CLI's own estimate of $2 (an estimate, not a charge). `--claude-model` selec
 
 After such a stop no other session starts, and nothing is created in HubSpot for it.
 
+When runs with a real model must be repeated: [the rule](claude-mcp-quickstart.md#when-it-must-be-repeated).
+
 ## What each check proves
 
 | Check | Proves | Does not prove |
@@ -73,6 +83,7 @@ After such a stop no other session starts, and nothing is created in HubSpot for
 | `hubspot` | Read access to tickets, contacts, companies, deals, emails, notes, owners and ticket pipelines, with one line per missing scope; the configured pipeline and stage exist. With `--allow-writes`: a company, a contact and a ticket are created and linked, the links are read back, a second ticket from the same email reuses the contact, an internal note is added and read back | Webhooks, conversations, writing emails, other pipelines |
 | `mcp` | The real `saf-mcp-server` starts over stdio, lists exactly the 3 expected tools (`read_ticket`, `search_knowledge`, `write_note`) and ends by itself with no process left. With `--allow-writes`: it reads a ticket, writes one internal note, and HubSpot shows that note on an unchanged ticket | The HTTP transport, the other tools' results |
 | `claude` | A very small Claude call, and one that must use an MCP tool. It runs on a temporary emulator, never on HubSpot. `SKIP` without `--allow-claude` | Quality of the answers (that is what the end-to-end runs show) |
+| `rights` (only when named, never in `all`; live only) | Whether the key could send a reply or change a ticket. It sends two requests that HubSpot cannot carry out: a message without a text to a conversation that does not exist, and an unknown property on a ticket that does not exist. 403 is a `PASS` | Every other right. That a 403 comes from the rights and not, for example, from a proxy: compare it once with a key that has the right |
 | `workflow` | A ticket enters through the HubSpot API; the agent reads it, searches the knowledge base and records a note through the MCP server; HubSpot shows exactly one note and an unchanged ticket. The agent is Claude with `--allow-claude`. Without it, it is a **scripted stand-in, not Claude,** on the emulator, and the check is `SKIP` on live | The quality of the note (that is what the end-to-end runs show). Any reply to the customer: the smoke test has no such step yet and always shows it as `SKIP` |
 
 "Unchanged" compares subject, text, pipeline, stage, priority and owner. The modification date does change when a

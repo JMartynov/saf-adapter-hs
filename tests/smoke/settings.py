@@ -46,6 +46,7 @@ class Options:
     allow_live: bool = False
     allow_writes: bool = False
     env_file: Path | None = None
+    key_variable: str | None = None
     config: Path | None = None
     knowledge: Path = KNOWLEDGE
     time_limit: float = 600.0

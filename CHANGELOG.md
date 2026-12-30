@@ -9,3 +9,4 @@
   (`customer_replies.hold_property`).
 - A reply is still possible after HubSpot has merged the customer's contact with another one. Before, it was refused with
   `recipient_not_ticket_contact`.
+- `scripts/smoke.py rights` shows whether a key could send replies or change tickets, without doing either.

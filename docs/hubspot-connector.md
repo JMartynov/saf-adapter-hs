@@ -77,12 +77,10 @@ portal_guard:
   forbidden_prod_portal_ids: ["<PROD_PORTAL_ID_NEVER_TOUCH>"]
 auth:
   token_env_var: "HUBSPOT_SANDBOX_TOKEN"
-  # Minimum Private App scopes (verify against the portal):
-  # crm.objects.tickets.read/write, crm.objects.contacts.read/write,
-  # crm.objects.companies.read/write, crm.objects.deals.read/write,
-  # crm.objects.notes/emails (notes/engagements), conversations.read (optional),
-  # a scope for files (optional, only for attachment_names_enabled and
-  # attachment_downloads_enabled; verify)
+  # Rights of the normal token: docs/customer-replies.md, "Sending token for the live test".
+  # Tests that create and delete records need more, on a test portal only:
+  # crm.objects.tickets/contacts/companies/deals.write.
+  # Attachments (off by default) need a right for files (verify).
 pipeline_mapping:
   default_pipeline_id: "<HS_PIPELINE_ID>"
   default_stage_id: "<HS_STAGE_ID>"
@@ -209,9 +207,9 @@ so if a colleague edits it later. The default is empty: nothing is shown.
 - The owner's name is read for the approval screen only. An owner without a first and last name cannot be assigned.
 - HubSpot has no conditional update. Version and old values are read directly before the one request, so a very small gap
   stays in which somebody else may write.
-- **The separation of the tokens holds only if the normal token cannot change tickets.** The scope list for the test portal
-  (section 5) includes writing tickets. If its app has the scope to write
-  tickets, the MCP server's process technically could; no tool does.
+- **The separation of the tokens holds only if the normal token cannot change tickets.** On the test portal it can
+  (checked on 2026-12-30, [table](customer-replies.md#sending-token-for-the-live-test)): the MCP server's process technically
+  could; no tool does.
 - **Tested on the emulator only.** To check on a portal: which scopes the change token needs, and what HubSpot answers when
   a workflow or a required property blocks the change.
 
