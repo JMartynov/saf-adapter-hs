@@ -1,20 +1,50 @@
 # Contributing to saf-adapter-hs
 
-- One ticket = one branch `feat/T-XX-<slug>` = one pull request; stay inside the ticket's allowed paths.
-- Write the failing tests first (see the ticket's TC table), then the code.
-- Install the hooks once: `pre-commit install`.
-- Never commit secrets, real customer data, `.env` files or database files.
-- Every pull request gets one independent review and at most one check of the
-  difference, then a human decides.
-- While you work, run only the tests that your change affects: `uv run python -m saf_testkit.affected --run`.
+Thank you for looking at this project. It is maintained by one person, so an answer can take a while.
 
-## Setup
+## How to propose a change
+
+1. Open an issue first and describe the problem. For a small correction, such as a typing mistake, a pull request is enough.
+2. Create a branch from `main` with a short name, for example `fix/empty-subject`.
+3. Write a test that fails without your change, then the code.
+4. Run the checks below.
+5. Open one pull request for one change. Say what you tested and what you did not test.
+
+**Security problems never go into an issue:** see [SECURITY.md](SECURITY.md).
+
+**Never commit** secrets, real customer data, `.env` files or database files. Tests use made-up data only.
+
+## Setup and checks
+
+You need Python 3.11 or newer, [uv](https://docs.astral.sh/uv/) and the core in a folder **next to** this one:
 
 ```bash
-uv sync
-uv run python -m saf_testkit.affected --run   # affected tests
-uv run pytest -q                              # full suite
+git clone https://github.com/JMartynov/support-agent-core
+git clone https://github.com/JMartynov/saf-adapter-hs
+cd saf-adapter-hs
+uv sync --frozen
+uv run python -m saf_testkit.affected --run   # only the tests that your change affects
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
 ```
 
-The plugin implements the interface in `support-agent-core/docs/adapter-interface.md` and must pass Conformance
-Suite v1 before release.
+While you work, the affected tests are enough. `uv run pytest -q` runs all of them and takes much longer.
+
+[pre-commit](https://pre-commit.com) runs the quick checks before each commit. It is not part of `uv sync`: install it as
+its page describes, then once in this folder:
+
+```bash
+pre-commit install
+```
+
+The connector implements the interface in
+[adapter-interface.md](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-interface.md) and must pass
+Conformance Suite v1 before a release.
+
+## Review
+
+- **A small change:** one independent review, and one check of the corrections.
+- **A change to writing, sending, access rights or deletion:** review in rounds, until a round finds nothing.
+- The same kind of mistake is found twice: look for all other places of this kind before the next round.
+- A finding is still disputed after two rounds: the maintainer decides.
