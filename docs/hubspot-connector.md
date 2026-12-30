@@ -145,7 +145,7 @@ Keys of `adapter.settings` (`HubSpotSettings` in `config.py`). The names are fin
 
 ## Conformance Suite in CI
 
-The checks CONF-01 to CONF-28 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
+The checks CONF-01 to CONF-29 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
 [adapter-plugins.md](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-plugins.md).
 
 1. The workflow `.github/workflows/ci.yml`, job `python`, runs on every pull request, on `main` and every night. It checks
@@ -201,6 +201,8 @@ so if a colleague edits it later. The default is empty: nothing is shown.
 | `fields` | Required. Any of `pipeline`, `stage`, `priority`, `owner`. The core has its own list on top |
 | `token_env` | Live: variable with the token that may change tickets, default `HUBSPOT_CHANGE_TOKEN`; must differ from `settings.token_env`, which can be neither this default name nor `HUBSPOT_REPLY_TOKEN`. Set it only in the approver's terminal: the MCP server refuses to start with it |
 
+- This is the only way to change a field. The older method `update_metadata` changes nothing: it refuses `mode="apply"`
+  before any request, because it knows no approval. Its dry run compares the version and stays.
 - A real portal is changed only if it is a test portal (as for customer replies), whatever the core's settings say.
 - The stage must belong to the pipeline of the ticket after the change. A move to another pipeline needs its stage in the
   same proposal. Teams cannot be changed.

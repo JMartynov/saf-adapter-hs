@@ -3,13 +3,20 @@
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
 import yaml
-from saf_adapter_sdk import AdapterError, MetadataPatch, ReplyNotPossibleError
+from saf_adapter_sdk import (
+    AdapterError,
+    ChangeNotPossibleError,
+    MetadataChangeRequest,
+    MetadataPatch,
+    ReplyNotPossibleError,
+)
 from test_customer_replies import REPLIES, Bench, make, run
 
 from saf_adapter_hs.adapter import HubSpotAdapter
@@ -53,13 +60,20 @@ def _live(
         yaml.safe_dump({"portal_guard": guard, "pipeline_mapping": mapping}), encoding="utf-8"
     )
     replies = {**REPLIES, "test_recipients": [b.inbox.customer_address(b.thread)]}
-    live = HubSpotSettings(mode="live", sandbox_config=config, customer_replies=replies)  # type: ignore[arg-type]
+    live = HubSpotSettings.model_validate(
+        {
+            "mode": "live",
+            "sandbox_config": config,
+            "customer_replies": replies,
+            "field_changes": {"fields": ["priority"]},
+        }
+    )
 
     def client() -> HubSpotClient:
         transport = Account(b.wired.emulator, *account)
         return HubSpotClient(httpx.AsyncClient(transport=transport, base_url="https://live.test"))
 
-    b.wired.adapter = HubSpotAdapter(live, client(), client)
+    b.wired.adapter = HubSpotAdapter(live, client(), client, client)
     return b
 
 
@@ -67,9 +81,17 @@ def _write_note(b: Bench) -> Any:
     return b.wired.adapter.add_internal_note(b.ticket, "Our note", "saf-guard")
 
 
-def _write_metadata(b: Bench) -> Any:
-    patch = MetadataPatch(priority_ref="HIGH")
-    return b.wired.adapter.update_metadata(b.ticket, patch, "saf-guard", mode="apply")
+async def _write_metadata(b: Bench) -> Any:
+    adapter = b.wired.adapter
+    plan = await adapter.plan_metadata_change(b.ticket, MetadataPatch(priority_ref="URGENT"))
+    request = MetadataChangeRequest(
+        ticket_id=b.ticket,
+        changes=plan.changes,
+        expected_version=plan.version_token,
+        correlation_id="saf-guard",
+        not_after=datetime.now(UTC) + timedelta(minutes=2),
+    )
+    return await adapter.apply_metadata_change(request)
 
 
 def _write_reply(b: Bench) -> Any:
@@ -95,7 +117,7 @@ def test_r2_m1_no_live_write_outside_the_listed_portals(
 ) -> None:
     b = _live(tmp_path, (portal, "SANDBOX"), lists)
     before = [b.wired.emulator.count("notes"), b.inbox.posts]
-    with pytest.raises((SandboxGuardError, ReplyNotPossibleError)):
+    with pytest.raises((SandboxGuardError, ReplyNotPossibleError, ChangeNotPossibleError)):
         run(write(b))
     assert [b.wired.emulator.count("notes"), b.inbox.posts] == before
     methods = {m for m, path in b.wired.emulator.requests if not path.endswith(("read", "search"))}

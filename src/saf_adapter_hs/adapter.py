@@ -81,12 +81,6 @@ PAGE_LIMIT = 100
 MAX_TIMELINE_OBJECTS = 200  # bundle window only; note lookups read every association
 ASSOCIATION_PAGE = 500
 MAX_ATTACHMENTS = 10  # the newest; each needs a request and room in the capped bundle
-_PATCH_FIELDS = {
-    "status_ref": "hs_pipeline_stage",
-    "priority_ref": "hs_ticket_priority",
-    "group_ref": "hs_pipeline",
-    "assigned_staff_ref": "hubspot_owner_id",
-}
 
 
 def _numeric(value: str) -> int:
@@ -673,34 +667,14 @@ class HubSpotAdapter:
         expected_version: str | None = None,
         mode: Literal["dry_run", "apply"] = "dry_run",
     ) -> WriteResult:
-        unknown = sorted(patch.model_dump(exclude_none=True).keys() - _PATCH_FIELDS.keys())
-        if mode == "apply" and unknown:  # success would say that they were changed
-            raise CapabilityNotSupportedError(f"hubspot cannot change: {', '.join(unknown)}")
-        version = await self._check_version(ticket_id, expected_version)
-        properties = {
-            hs: value
-            for field, hs in _PATCH_FIELDS.items()
-            if (value := getattr(patch, field)) is not None
-        }
-        if mode == "dry_run" or not properties:
-            return WriteResult(
-                ok=True,
-                ticket_id=ticket_id,
-                correlation_id=correlation_id,
-                new_version=version,
-                dry_run=mode == "dry_run",
-            )
-        await self.client.write(
-            "PATCH",
-            f"{TICKETS}/{ticket_id}",
-            json={"properties": properties},
-            correlation_id=correlation_id,
-        )
+        if mode == "apply":  # it knows neither the old values nor the end of an approval
+            raise CapabilityNotSupportedError("changes need an approval: apply_metadata_change")
         return WriteResult(
             ok=True,
             ticket_id=ticket_id,
             correlation_id=correlation_id,
-            new_version=await self.get_ticket_version(ticket_id),
+            new_version=await self._check_version(ticket_id, expected_version),
+            dry_run=True,
         )
 
     # ------------------------------------------------------------------ approved ticket changes
