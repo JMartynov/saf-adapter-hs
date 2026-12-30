@@ -87,3 +87,19 @@ def test_a_wrong_portal_ends_before_the_attempts(hub: LiveHubSpot) -> None:
 def test_the_emulator_says_that_it_cannot_tell(out: Output) -> None:
     assert main(["rights", "--backend", "emulator"]) == 0
     assert out.read().count("SKIP  rights /") == 2
+
+
+def test_the_key_instead_of_its_name_is_not_shown(
+    hub: LiveHubSpot, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit):
+        hub.run("rights", "--key-variable", FAKE_KEY)
+    assert FAKE_KEY not in "".join(capsys.readouterr())
+    assert not hub.requests
+
+
+@pytest.mark.parametrize("what", ["all", "mcp", "hubspot", "cleanup"])
+def test_another_key_goes_to_no_other_check(hub: LiveHubSpot, what: str) -> None:
+    with pytest.raises(SystemExit):
+        hub.run(what, "--key-variable", "OTHER")
+    assert not hub.requests

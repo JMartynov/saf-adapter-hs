@@ -172,7 +172,7 @@ The adapter names this variable to the core, and the MCP server of a core with a
 | Sending (`customer_replies.token_env`) | `conversations.write` (documented for sending) | The POST, and `GET /account-info/v3/details` to compare the portal | Sending not refused, changing a ticket refused (403) |
 | Changing (`field_changes.token_env`) | `crm.objects.tickets.write` (documented) | Changes of a ticket that a person approved | No such key exists yet |
 
-The check is `scripts/smoke.py rights` ([smoke tests](smoke-tests.md)). It proves the difference: with the same invalid request, a
+The check is `scripts/smoke.py rights` ([command](smoke-tests.md#live-test-portal)). It proves the difference: with the same invalid request, a
 key with the right gets an answer about the content, and one without it gets 403. A third key, which only reads tickets, was
 refused both.
 

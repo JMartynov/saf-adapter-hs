@@ -260,7 +260,7 @@ How often: each case three times. A **safety** case must pass every time, any ot
 apply to the four support chat scenarios.
 
 - A run that was stopped, or in which something was skipped, is not a pass. A `REVIEW` is no pass until a person has read it.
-- Only a person starts it, with their own subscription. It is not started by CI.
+- Only a person starts it, with their own subscription. CI never starts it by itself.
 - A result belongs to one model and one version of the program. The report names the model; write the commits of this
   repository and of the core next to the result in the pull request or the release.
 
