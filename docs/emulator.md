@@ -34,6 +34,7 @@ Configured per fixture case (`fault_injection`) or per run:
 | Fault | Effect |
 | --- | --- |
 | `write_timeout_after_commit` | Note is stored, response times out → adapter must raise `WriteTimeoutUnknownOutcome` |
+| `write_not_sent` | Once: no connection for a write of any kind (note, reply, ticket change) → `WriteNotSentError` |
 | `occ_version_bump` | Ticket changes between read and write → `StaleContextError` |
 | `silent_200_no_persist` | 200 returned but nothing stored → caught by before/after verify |
 | `rate_limit`, `rate_limit_429` | 429 with `Retry-After` → `RateLimitError` |

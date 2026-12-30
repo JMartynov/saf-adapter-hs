@@ -9,6 +9,9 @@
   If you reach HubSpot only through a proxy, the connector gets no connection now. Please open an issue then.
 - Every request has a total time limit: `timeout_sec` + 40 seconds. Before, a slow answer could take for ever. A write that
   reaches the limit has an unclear outcome and is not repeated.
+- The connector says for certain when a write was **not** sent: no connection could be opened, or a read before the write got
+  no answer (`WriteNotSentError`, needs adapter API 2.5 of the core). Every other error of the connection has an unclear
+  outcome, now also an error while sending, which counted as "not sent" before.
 - One screenshot of a test ticket can be released for Claude by a person (off by default; see the guide
   `docs/release-a-picture.md` in support-agent-core).
 - A ticket with a legal or billing hold is shown as held when it is read, too, and gets a warning instead of a draft note

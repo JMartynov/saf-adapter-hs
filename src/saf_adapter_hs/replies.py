@@ -41,7 +41,7 @@ from saf_adapter_sdk import (
 )
 
 from . import mapper
-from .client import HubSpotClient
+from .client import HubSpotClient, before_the_write
 from .config import CHANNEL_CHAT, CHANNEL_EMAIL, CHANNEL_FORMS, ReplySettings
 from .hold import is_on_hold
 from .portal import Portal, TestBasis
@@ -473,16 +473,17 @@ class ConversationReplies:
         self, request: ReplyRequest, still_allowed: StillAllowed | None = None
     ) -> ReplyRef:
         settings = self._settings
-        existing = await self.find(request.lookup())
-        if existing is not None:
-            return existing.model_copy(update={"already_existed": True})
-        client = await self._sending_client()
-        found = await self.conversation(request.ticket_id, request.own_notes)
-        now = await self._context(found)
-        await self._require_version(request, now.version_token)
-        _compare(request, now, self._test_only(request))
-        await client.book_write()  # a wait for HubSpot's limit comes before the last look
-        await self._last_look(request, found)
+        with before_the_write():
+            existing = await self.find(request.lookup())
+            if existing is not None:
+                return existing.model_copy(update={"already_existed": True})
+            client = await self._sending_client()
+            found = await self.conversation(request.ticket_id, request.own_notes)
+            now = await self._context(found)
+            await self._require_version(request, now.version_token)
+            _compare(request, now, self._test_only(request))
+            await client.book_write()  # a wait for HubSpot's limit comes before the last look
+            await self._last_look(request, found)
         if _now() >= request.not_after:  # this process may have been suspended meanwhile
             raise ReplyNotPossibleError("approval_expired")
         if still_allowed is not None:

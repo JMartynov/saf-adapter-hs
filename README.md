@@ -66,7 +66,7 @@ uv run ticket-sim all --adapter hubspot --backend live --allow-live-sandbox --co
 
 ## Compliance
 
-A release is allowed only when the **Conformance Suite** (CONF-01…CONF-29 from `saf-adapter-sdk`) passes against the
+A release is allowed only when the **Conformance Suite** (CONF-01…CONF-30 from `saf-adapter-sdk`) passes against the
 emulator in CI. The compliance report is uploaded as a CI artifact:
 [how it works](docs/hubspot-connector.md#conformance-suite-in-ci).
 

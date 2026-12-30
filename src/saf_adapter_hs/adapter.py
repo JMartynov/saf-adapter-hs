@@ -52,7 +52,7 @@ from saf_adapter_sdk.search import StatusCount, TicketPage, TicketQuery
 
 from . import SAF_SDK_API_MAJOR, mapper, recalculated, settle
 from .attachments import ATTACHMENT_IDS, attachment_meta, is_file_id, with_short_names
-from .client import TRANSFER_SEC, HubSpotClient
+from .client import TRANSFER_SEC, HubSpotClient, before_the_write
 from .config import (
     CHANGE_TOKEN_ENV,
     REPLY_TOKEN_ENV,
@@ -573,8 +573,9 @@ class HubSpotAdapter:
     ) -> WriteResult:
         if not mapper.CORRELATION_ID.fullmatch(correlation_id):  # it could not be found again
             raise ValidationAdapterError("correlation_id must be saf-…, conf-… or smoke-…")
-        actual = await self._check_version(ticket_id, expected_version)  # 1. OCC first
-        existing = await self.find_note_by_correlation_id(ticket_id, correlation_id)  # 2.
+        with before_the_write():
+            actual = await self._check_version(ticket_id, expected_version)  # 1. OCC first
+            existing = await self.find_note_by_correlation_id(ticket_id, correlation_id)  # 2.
         if existing is not None:
             return WriteResult(
                 ok=True,
@@ -584,7 +585,8 @@ class HubSpotAdapter:
                 already_existed=True,
                 new_version=await self.get_ticket_version(ticket_id),
             )
-        before = await self._before_note(ticket_id, actual)
+        with before_the_write():
+            before = await self._before_note(ticket_id, actual)
         association: dict[str, Any] = {
             "to": {"id": ticket_id},
             "types": [

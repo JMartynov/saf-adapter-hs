@@ -122,7 +122,7 @@ bot_actor_ref: "<PRIVATE_APP_OWNER_OR_BOT_REF>"
 | --- | --- |
 | Capabilities | All as listed. Added later: `supports_ticket_search` and `supports_ticket_finder` (on), `supports_customer_replies` and `metadata_apply_fields` (off until configured) |
 | `respx` or an ASGI app as the emulator | An `httpx` transport in the same process, see [emulator.md](emulator.md) |
-| Loss of the connection always means an unknown outcome | The same. An error while the stored note is confirmed is `SilentWriteFailureError`; a 5xx answer to the POST is `TransientNetworkError`. In both cases the core looks for the note |
+| Loss of the connection always means an unknown outcome | The same once a write may have left. Without any connection it is `WriteNotSentError` (see the notes on the client below). An error while the stored note is confirmed is `SilentWriteFailureError`; a 5xx answer to the POST is `TransientNetworkError`. In both cases the core looks for the note |
 | Knowledge from HubSpot | From exported files (`knowledge_file`, `templates_file`) |
 
 ## Settings
@@ -145,7 +145,7 @@ Keys of `adapter.settings` (`HubSpotSettings` in `config.py`). The names are fin
 
 ## Conformance Suite in CI
 
-The checks CONF-01 to CONF-29 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
+The checks CONF-01 to CONF-30 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
 [adapter-plugins.md](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-plugins.md).
 
 1. The workflow `.github/workflows/ci.yml`, job `python`, runs on every pull request, on `main` and every night. It checks
@@ -244,7 +244,11 @@ and pass it with `--policy-file`.
 
 - **Client (`client.py`):** reads (GET, search, batch read) retry 429/502/503/504 and transport errors up to
   `get_max_attempts`, honouring `Retry-After` (capped by `max_retry_wait_sec`); writes are sent once. A write that
-  times out raises `WriteTimeoutUnknownOutcome`; the caller reconciles with `find_note_by_correlation_id`. Logs hold
+  times out raises `WriteTimeoutUnknownOutcome`; the caller reconciles with `find_note_by_correlation_id`.
+  `WriteNotSentError` (adapter API 2.5) says that nothing left: the connection was refused or timed out while it was being
+  opened, none was free, or a read before the write got no answer. **Every other error is unclear**, also an error while
+  sending, a broken answer and the total time limit. Before 2026-12-30 an error while sending counted as "not sent".
+  A 5xx answer to a write stays `TransientNetworkError`, which says nothing about the outcome. Logs hold
   only method, path template, status and latency.
 - **Time limit of a whole request (2026-12-30):** `timeout_sec` counts for each piece of an answer, so a slow answer could
   take for ever. A request, from the connection to the last byte, therefore ends after `timeout_sec` + 40 seconds

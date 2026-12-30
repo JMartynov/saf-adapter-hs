@@ -141,6 +141,7 @@ def test_tc_05_01_conformance_suite(tmp_path: Any, monkeypatch: pytest.MonkeyPat
         same_customer_ticket_id=_add_ticket_of_same_contact(probe.emulator, int(shown)),
         large_ticket_id=probe.ticket("mini_03_long"),
         incomplete_ticket_id=probe.ticket("mini_03_long"),
+        not_sent_config=_emulator_config(["write_not_sent"]),
         **extra,
     )
     out = Path(os.environ.get("SAF_CONFORMANCE_REPORT") or tmp_path / "saf-conformance-report.json")

@@ -2,8 +2,8 @@
 
 * GET (and read-only POST searches/batch reads) retry 429/502/503/504 with ``Retry-After`` and
   bounded backoff with jitter.
-* Writes are sent exactly once: a timeout or lost connection raises
-  ``WriteTimeoutUnknownOutcome``; 5xx raises ``TransientNetworkError`` without a retry.
+* Writes are sent exactly once. Without a connection it is ``WriteNotSentError``; every later error
+  of the connection is ``WriteTimeoutUnknownOutcome``; 5xx raises ``TransientNetworkError``.
 * A whole request has a time limit; a request that reaches it counts as one without an answer.
 * Logs carry only method, path template, status and latency; never tokens or bodies.
 """
@@ -15,8 +15,8 @@ import logging
 import random
 import re
 import time
-from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Mapping
-from contextlib import asynccontextmanager
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Iterator, Mapping
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from typing import Any
 
@@ -28,6 +28,7 @@ from saf_adapter_sdk import (
     RateLimitError,
     TransientNetworkError,
     ValidationAdapterError,
+    WriteNotSentError,
     WriteTimeoutUnknownOutcome,
 )
 
@@ -53,10 +54,22 @@ CHUNK_BYTES = 64 * 1024
 #: The whole request gets this in addition [proposed, as in the osTicket connector].
 TRANSFER_SEC = 40.0
 RETRY_STATUS = frozenset({429, 502, 503, 504})
+#: Before the first byte of a request: no connection was opened, or none was free. Everything else
+#: may have left in part, also an error while sending.
+NOT_SENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 _ID_RE = re.compile(r"/\d+(?=/|$)")
 
 Sleep = Callable[[float], Awaitable[None]]
 Preflight = Callable[["HubSpotClient"], Awaitable[None]]
+
+
+@contextmanager
+def before_the_write() -> Iterator[None]:
+    """For the reads and checks before a write: if one gets no answer, the write was not sent."""
+    try:
+        yield
+    except (TransientNetworkError, httpx.HTTPError) as exc:
+        raise WriteNotSentError("no answer before the write, nothing was sent") from exc
 
 
 @dataclass(frozen=True)
@@ -231,7 +244,8 @@ class HubSpotClient:
         self, method: str, path: str, *, json: Any = None, correlation_id: str = ""
     ) -> Any:
         """Non-idempotent request: sent once, never retried (ADR-005)."""
-        await self.ensure_writable()
+        with before_the_write():
+            await self.ensure_writable()
         await self.book_write()
         return await self.write_booked(method, path, json=json, correlation_id=correlation_id)
 
@@ -239,15 +253,16 @@ class HubSpotClient:
         self, method: str, path: str, *, json: Any = None, correlation_id: str = ""
     ) -> Any:
         """``write`` after ``book_write``."""
-        await self.ensure_writable()
+        with before_the_write():
+            await self.ensure_writable()
+            await self._ensure_preflight()
         self.write_requests += 1
         try:
-            response = await self._send(_Request(method, path, json=json), booked=True)
-        except (httpx.TimeoutException, httpx.RemoteProtocolError, httpx.ReadError) as exc:
+            return self._result(await self._send(_Request(method, path, json=json), booked=True))
+        except NOT_SENT as exc:
+            raise WriteNotSentError(f"{method} {_path_template(path)} not sent") from exc
+        except (httpx.HTTPError, ValueError) as exc:  # ValueError: the answer is not JSON
             raise WriteTimeoutUnknownOutcome(correlation_id or "-") from exc
-        except httpx.TransportError as exc:  # failed before anything was sent (connect error)
-            raise TransientNetworkError(f"{method} {_path_template(path)} not sent") from exc
-        return self._result(response)
 
     # ----------------------------------------------------------------------------- helpers
 
