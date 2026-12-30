@@ -38,6 +38,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: saf-adapter-hs
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
@@ -57,7 +58,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - id: tests
-        run: uv run pytest -q  # the e2e test also runs the core's generic suite when present
+        run: uv run pytest -q -rs  # the e2e test also runs the core's generic suite when present
         env:
           SAF_CONFORMANCE_REPORT: ${{ github.workspace }}/saf-conformance-report.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -74,6 +75,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Scan for secrets (full history)
         run: >
           docker run --rm -v "$GITHUB_WORKSPACE:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
