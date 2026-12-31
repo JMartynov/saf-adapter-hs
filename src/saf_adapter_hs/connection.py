@@ -4,9 +4,12 @@ never from a setting."""
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 
 import httpx
 from saf_adapter_sdk import IN_PROCESS, ConnectionFacts
+
+from .certificates import trusted
 
 
 class EmulatorTransport(httpx.MockTransport):
@@ -26,14 +29,16 @@ class EmulatorTransport(httpx.MockTransport):
             self._on_close()
 
 
-def live_http(base_url: str, token: str, timeout_sec: float) -> httpx.AsyncClient:
+def live_http(
+    base_url: str, token: str, timeout_sec: float, ca_file: Path | None = None
+) -> httpx.AsyncClient:
     """The one way to HubSpot. A proxy named in the environment is not used, because every request
-    carries the key. The certificate authorities of the environment (``SSL_CERT_FILE``) count."""
+    carries the key."""
     return httpx.AsyncClient(
         base_url=base_url,
         timeout=httpx.Timeout(timeout_sec),
         headers={"Authorization": f"Bearer {token}"},
-        verify=httpx.create_ssl_context(),
+        verify=trusted(ca_file),
         trust_env=False,
     )
 

@@ -3,6 +3,15 @@
 ## 0.1.0 (not released yet)
 
 - `docs/errors.md` explains every message and what helps; the README names use cases and how to report an error.
+- `support-agent setup` connects a test account of HubSpot (`setup.py`): it asks first which account the key belongs to, tries
+  each right, refuses a key that can answer customers in conversations, and explains each problem with a next step.
+- New setting `test_account_id`: before the first request of any kind, also a read, HubSpot must confirm that the key belongs to
+  exactly this test account. Without the setting nothing changes.
+- A right counts as missing only if HubSpot says so (`MISSING_SCOPES`). Any other unexpected refusal is reported with its
+  reason and never as a good result.
+- **Certificates of the operating system count now**, as in a browser; new setting `ca_file` for one more authority. With
+  `SSL_CERT_FILE` or `SSL_CERT_DIR` in the environment only those count, as before.
+- The emulator knows rights of keys (`rights`) and kinds of accounts (`account_type`), and lists objects without a search.
 - The first public version: the connector, and an emulator with made-up tickets for trying it out without a helpdesk.
 - No ticket field is changed without an approval: `update_metadata(mode="apply")` is refused and sends nothing. Before, a
   program could change priority, stage, pipeline and owner with it. Approved changes (`field_changes`) are not affected.

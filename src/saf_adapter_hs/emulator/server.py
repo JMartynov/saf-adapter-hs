@@ -28,6 +28,7 @@ from ..config import EmulatorSettings
 from ..connection import EmulatorTransport
 from ..mapper import HISTORY_FIELDS
 from ..recalculated import CALCULATED, TOPICS
+from ..rights import missing_right
 from .conversations import Conversations
 from .search import MAX_RESULTS, TEXTS, SearchRefusedError, search
 
@@ -163,6 +164,9 @@ class HubSpotEmulator:
         self.requests: list[tuple[str, str]] = []
         #: The keys that the portal accepts, for a change of keys. ``None``: no key is asked for.
         self.accepted_keys: set[str] | None = None
+        #: Key -> its rights, by the names of HubSpot. A key without an entry may do everything.
+        self.rights: dict[str, frozenset[str]] = {}
+        self.account_type = "SANDBOX"
         #: Where ``/download`` redirects to (``{id}`` is the file id); ``None``: it sends the file.
         self.download_location: str | None = None
         #: HubSpot lists no more results than this for one search.
@@ -449,6 +453,8 @@ class HubSpotEmulator:
         """What stops a request before its body is read: the key, the rate limit, a fault."""
         if not self._key_accepted(request, path):
             return httpx.Response(401, json={"status": "error"})
+        if (refused := missing_right(request, path, self.rights)) is not None:
+            return refused
         if not _is_read(request, path):
             return None
         if any(self._fault(name, consume=False) for name in ("rate_limit", "rate_limit_429")):
@@ -464,7 +470,9 @@ class HubSpotEmulator:
         return sent in {f"Bearer {key}" for key in self.accepted_keys}
 
     def _route_account(self, request: httpx.Request, body: Any) -> httpx.Response:
-        return httpx.Response(200, json={"portalId": int(self.portal_id), "accountType": "SANDBOX"})
+        return httpx.Response(
+            200, json={"portalId": int(self.portal_id), "accountType": self.account_type}
+        )
 
     def _route_pipelines(self, request: httpx.Request, body: Any) -> httpx.Response:
         return httpx.Response(200, json={"results": PIPELINES})
@@ -594,6 +602,13 @@ class HubSpotEmulator:
         return bool(unknown) or (type == "tickets" and not pipeline)
 
     def _route_collection(self, request: httpx.Request, body: Any, type: str) -> httpx.Response:
+        if request.method == "GET":
+            rows = self.db.execute(
+                "SELECT id, type, properties, created_ms, updated_ms, archived FROM objects "
+                "WHERE type = ? AND archived = 0 ORDER BY id LIMIT ?",
+                (type, int(request.url.params.get("limit", "10"))),
+            ).fetchall()
+            return httpx.Response(200, json={"results": [self._object(tuple(r), []) for r in rows]})
         props = body.get("properties") or {}
         rejected = self._reject_post(request.method, type, props)
         if rejected is not None:

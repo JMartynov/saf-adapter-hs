@@ -163,6 +163,12 @@ class HubSpotSettings(BaseModel):
     base_url: str = DEFAULT_BASE_URL
     token_env: str = "HUBSPOT_SANDBOX_TOKEN"  # noqa: S105 - variable name, not a secret
     sandbox_config: Path | None = None
+    #: The number of the only HubSpot account that may be used. Before the first request, also
+    #: before a read, HubSpot is asked which account the key belongs to and whether it is a test
+    #: account. ``None``: no check before reading. The setup program sets it.
+    test_account_id: str | None = Field(default=None, pattern=r"^[0-9]{1,20}$")
+    #: One more certificate authority, for a company that reads HTTPS traffic. A file (.pem).
+    ca_file: Path | None = None
     emulator: EmulatorSettings = EmulatorSettings()
     #: Owner id of the Private App / bot user; ``None`` takes ``bot_actor_ref`` from the sandbox
     #: config. Echo suppression and the note owner use it.
