@@ -18,6 +18,17 @@ of this repository's [release](https://github.com/JMartynov/saf-adapter-hs/relea
 [quick start of the core](https://github.com/JMartynov/support-agent-core#quick-start). It uses made-up tickets on your own
 computer. Install only from these files: the package names are not on PyPI.
 
+## What you can do with it
+
+| You want to | Start here |
+| --- | --- |
+| Try everything without a HubSpot account | [Claude with the emulator](docs/claude-mcp-quickstart.md) |
+| Connect a HubSpot **test** account | [Settings and rights](docs/hubspot-connector.md) |
+| Prove that key, rights and notes work | [Smoke tests](docs/smoke-tests.md) |
+| Understand an error | [All errors and what helps](docs/errors.md) |
+
+Not there? [Report it](https://github.com/JMartynov/saf-adapter-hs/issues/new/choose), without keys and without text of real tickets.
+
 ## What it contains
 
 | Part | Purpose |
