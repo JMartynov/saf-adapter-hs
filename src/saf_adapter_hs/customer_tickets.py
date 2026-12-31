@@ -21,6 +21,7 @@ from saf_adapter_sdk import (
 from saf_adapter_sdk.models import TicketState
 
 from . import mapper
+from .associations import associations_path
 from .client import HubSpotClient
 
 TICKETS = "/crm/v3/objects/tickets"
@@ -91,9 +92,11 @@ class CustomerTickets:
     async def _listed(self, kind: str, object_id: str | None) -> _Listed:
         """The same ticket can be named for several labels."""
         found = _Listed(set())
+        if object_id is None:
+            return found
         params: dict[str, Any] = {"limit": PAGE}
-        for _ in range(MAX_PAGES if object_id is not None else 0):
-            path = f"/crm/v4/objects/{kind}/{object_id}/associations/tickets"
+        for _ in range(MAX_PAGES):
+            path = associations_path(kind, object_id, "tickets")
             answer = await self._host.client.read("GET", path, params=params) or {}
             found.ids |= {str(r["toObjectId"]) for r in answer.get("results") or []}
             after = ((answer.get("paging") or {}).get("next") or {}).get("after")

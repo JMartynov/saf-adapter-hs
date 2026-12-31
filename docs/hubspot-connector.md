@@ -143,6 +143,25 @@ Keys of `adapter.settings` (`HubSpotSettings` in `config.py`). The names are fin
 | `timeout_sec`, `get_max_attempts`, `max_retry_wait_sec` | 15, 3, 10 | Longest wait for the connection and for each piece of an answer; the whole request ends 40 seconds later at the latest. How often and after what longest wait a read is repeated. Writes are never repeated |
 | `base_url` | `https://api.hubapi.com` | Live mode accepts no other address |
 
+## Versions of HubSpot's API
+
+HubSpot replaces its numbered versions with dated ones. Read in HubSpot's documentation on 31 December 2026:
+
+- **Association lists** use the dated version 2026-09: `GET /crm/objects/2026-09/{type}/{id}/associations/{to}`
+  (`associations.py`). Before, it was `GET /crm/v4/objects/{type}/{id}/associations/{to}`. HubSpot's
+  [guide](https://developers.hubspot.com/docs/api-reference/legacy/crm/associations/migration-guide) says that only the
+  path changes. Its descriptions name the same answer (`results[].toObjectId`, `associationTypes`), the same paging
+  (`paging.next.after`), at most 500 entries on a page, practically the same scopes and the same request limits.
+  **Not tried on a real HubSpot account yet**; only the emulator was used.
+- **Everything else** still uses v3 ([#24](https://github.com/JMartynov/saf-adapter-hs/issues/24)).
+- **When v4 ends is unknown**, because HubSpot's pages disagree: the
+  [changelog](https://developers.hubspot.com/changelog/deprecating-support-for-hubspot-v4-apis) says March 2027 (30 March), the
+  [general migration guide](https://developers.hubspot.com/docs/api-reference/legacy/migration-guide) says September 2027
+  for all numbered versions, v1 to v4. For v3 only September 2027 is named. Whether the old paths stop answering on
+  that day is not stated.
+- **The dated version ends too:** HubSpot supports each one for at least 18 months. 2026-09 was released on 8 September
+  2026; HubSpot names no last day for it.
+
 ## Conformance Suite in CI
 
 The checks CONF-01 to CONF-31 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
@@ -281,7 +300,7 @@ and pass it with `--policy-file`.
   (cause attached), so the caller reconciles instead of recording a failure (ADR-005).
 - **The customer's other tickets (`customer_tickets.py`):** the part `other_tickets` of `read_ticket`. The
   contact of the ticket is the customer, the company of the ticket the organisation. Read-only, usually six requests:
-  the ticket with its associations, `GET /crm/v4/objects/{contacts|companies}/{id}/associations/tickets`, a
+  the ticket with its associations, `GET /crm/objects/2026-09/{contacts|companies}/{id}/associations/tickets`, a
   `POST /crm/v3/objects/tickets/batch/read` for each of the two, and the pipelines (open or closed). No name or address is read.
   - **Not guessed:** a ticket with several contacts is refused ("not clear whose tickets"). With several companies only the
     contact's own tickets are listed, without a contact only those of the company.

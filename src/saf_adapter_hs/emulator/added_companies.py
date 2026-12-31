@@ -14,6 +14,7 @@ from typing import Any
 
 from saf_adapter_sdk import AdapterError, NotFoundError
 
+from ..associations import associations_path
 from ..client import HubSpotClient
 from .fixtures import run_domain
 
@@ -35,7 +36,7 @@ class AddedCompanies:
         if last_contact is not None:
             await asyncio.sleep(max(0.0, last_contact + LATE_SEC - time.monotonic()))
         for contact_id in contact_ids:
-            path = f"/crm/v4/objects/contacts/{contact_id}/associations/companies"
+            path = associations_path("contacts", contact_id, "companies")
             try:
                 data = await self.client.read("GET", path, params={"limit": 500})
             except NotFoundError:

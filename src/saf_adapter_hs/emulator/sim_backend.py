@@ -365,7 +365,7 @@ class HubSpotSimBackend:
         for entry in manifest.created:
             by_kind.setdefault(entry["kind"], []).append(entry["id"])
         # Notes written during the run are not in the manifest: find them through the tickets'
-        # associations (paged, v4), never through search.
+        # associations (paged), never through search.
         hub = self.adapter()
         assert isinstance(hub, HubSpotAdapter)
         for ticket_id in by_kind["tickets"]:

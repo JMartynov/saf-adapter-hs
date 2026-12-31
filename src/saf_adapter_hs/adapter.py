@@ -51,6 +51,7 @@ from saf_adapter_sdk.models import TicketState
 from saf_adapter_sdk.search import StatusCount, TicketPage, TicketQuery
 
 from . import SAF_SDK_API_MAJOR, changes, mapper, recalculated, settle
+from .associations import associations_path
 from .attachments import ATTACHMENT_IDS, attachment_meta, is_file_id, with_short_names
 from .client import TRANSFER_SEC, HubSpotClient, before_the_write
 from .config import (
@@ -369,16 +370,15 @@ class HubSpotAdapter:
         return events
 
     async def associated_ids(self, ticket_id: str, kind: str) -> list[str]:
-        """All ``kind`` objects associated with the ticket, following paging (CRM v4)."""
+        """All ``kind`` objects associated with the ticket, following paging."""
         ids: list[str] = []
         after: str | None = None
         while True:
             params: dict[str, Any] = {"limit": ASSOCIATION_PAGE}
             if after:
                 params["after"] = after
-            data = await self.client.read(
-                "GET", f"/crm/v4/objects/tickets/{ticket_id}/associations/{kind}", params=params
-            )
+            path = associations_path("tickets", ticket_id, kind)
+            data = await self.client.read("GET", path, params=params)
             ids += [str(r["toObjectId"]) for r in (data or {}).get("results") or []]
             after = (((data or {}).get("paging") or {}).get("next") or {}).get("after")
             if not after:
