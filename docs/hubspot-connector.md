@@ -152,7 +152,9 @@ HubSpot replaces its numbered versions with dated ones. Read in HubSpot's docume
   [guide](https://developers.hubspot.com/docs/api-reference/legacy/crm/associations/migration-guide) says that only the
   path changes. Its descriptions name the same answer (`results[].toObjectId`, `associationTypes`), the same paging
   (`paging.next.after`), at most 500 entries on a page, practically the same scopes and the same request limits.
-  **Not tried on a real HubSpot account yet**; only the emulator was used.
+  **Read once on a test account, 31 December 2026:** both paths gave the same answers. Type names in the plural and
+  `conversations` are accepted, the usual key of the test account is enough, and a page larger than 500 is refused.
+  **Not seen there**, because the account held no ticket: a ticket with links, and a second page.
 - **Everything else** still uses v3 ([#24](https://github.com/JMartynov/saf-adapter-hs/issues/24)).
 - **When v4 ends is unknown**, because HubSpot's pages disagree: the
   [changelog](https://developers.hubspot.com/changelog/deprecating-support-for-hubspot-v4-apis) says March 2027 (30 March), the

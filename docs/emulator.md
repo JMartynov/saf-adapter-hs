@@ -198,6 +198,9 @@ difference. Run the comparison by hand before each release. It creates two marke
 cannot be undone, and the cleanup never deletes a merged ticket), and how late the search shows a change (a time, not
 an answer). These stay open guesses.
 
+**Known, not compared by the command:** for the association list of an object that does not exist, HubSpot answers 200 with
+an empty list, the emulator 404 (seen on 31 December 2026).
+
 ## Review round 1 changes
 
 - Every request of a live run, reads included, waits for the portal check (`GET /account-info/v3/details`);

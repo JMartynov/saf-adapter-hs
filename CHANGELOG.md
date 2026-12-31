@@ -24,8 +24,8 @@
 - New: `scripts/smoke.py compare` asks a HubSpot test account and the emulator the same questions and fails when an answer
   differs. The first run found one difference: HubSpot refuses a search text
   of more than 200 characters. The emulator does the same now. It also showed that a note changes the version of a ticket.
-- Association lists are read from HubSpot's dated API version 2026-09 instead of v4, whose support ends in 2027. Not tried on
-  a real HubSpot account yet.
+- Association lists are read from HubSpot's dated API version 2026-09 instead of v4, whose support ends in 2027. A
+  read on a test account gave the same answers, but not yet for a ticket with links.
 - One screenshot of a test ticket can be released for Claude by a person (off by default; see the guide
   `docs/release-a-picture.md` in support-agent-core).
 - A ticket with a legal or billing hold is shown as held when it is read, too, and gets a warning instead of a draft note
