@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Connector for use with HubSpot Service Hub, a plugin for the Support Agent Framework"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-dependencies = ["saf-adapter-sdk>=0.8,<2", "httpx>=0.27,<1", "pydantic>=2.7,<3", "pyyaml>=6.0"]
+dependencies = ["saf-adapter-sdk>=0.8,<2", "httpx>=0.27,<1", "pydantic>=2.7,<3", "pyyaml>=6.0", "truststore>=0.10,<1"]
 
 # Plugin registration (ADR-012).
 [project.scripts]
@@ -13,6 +13,10 @@ saf-hubspot-emulator = "saf_adapter_hs.emulator.cli:main"
 
 [project.entry-points."saf.adapters"]
 hubspot = "saf_adapter_hs.adapter:create_adapter"
+
+# What the setup program (support-agent) needs to know about HubSpot
+[project.entry-points."saf.setups"]
+hubspot = "saf_adapter_hs.setup:Setup"
 
 [project.entry-points."saf.sim_backends"]
 hubspot = "saf_adapter_hs.emulator.sim_backend:create_sim_backend"
@@ -26,6 +30,8 @@ dev = [
   # Drives a real Claude agent (Claude Code CLI bundled with claude-agent-sdk) against the MCP
   # server; the subscription token CLAUDE_CODE_OAUTH_TOKEN authenticates it, never an API key
   "saf-testkit",
+  # The setup program that uses saf_adapter_hs.setup
+  "saf-setup",
 ]
 
 # The SDK and the ticket-sim harness live in the repository support-agent-core, checked
@@ -37,6 +43,7 @@ saf-ticket-sim = { path = "../support-agent-core/packages/ticket-sim", editable 
 saf-core = { path = "../support-agent-core/packages/core", editable = true }
 saf-mcp-server = { path = "../support-agent-core/packages/mcp-server", editable = true }
 saf-testkit = { path = "../support-agent-core/packages/testkit", editable = true }
+saf-setup = { path = "../support-agent-core/packages/setup", editable = true }
 
 [tool.ruff]
 line-length = 100

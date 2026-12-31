@@ -11,6 +11,7 @@ of a line that no named test covers has not been tried. A new line needs the sam
 
 | Who | What can happen | What protects | Test |
 | --- | --- | --- | --- |
+| A person, with a key of the wrong account | Tickets of real customers are read | `test_account_id`: HubSpot names the account before the first request; the setup refuses everything but a test account | `tests/unit/test_account_guard.py::test_another_account_is_never_read_or_written`, `tests/unit/test_setup.py::test_any_other_account_is_asked_nothing_else` |
 | A wrong setting | A test writes into a real portal | Only listed test portals; every step checks the portal again | `tests/emulator/test_sim_backend.py::test_tc_05_03_production_portal_is_refused`, `tests/emulator/test_sim_backend.py::test_tc_05_03_every_step_checks_the_portal` |
 | A wrong setting | A reply goes to a real customer | Test portal **and** listed test recipient | `tests/emulator/test_portal_allowed_for_replies.py::test_r3_no_live_reply_to_anybody_else_on_a_test_portal`, `tests/emulator/test_portal_allowed_for_replies.py::test_r3_no_live_reply_without_a_proven_test_portal` |
 | The model, through the MCP server | It uses the token for sending | The server does not start with that token | `tests/emulator/test_question_to_reply.py::test_the_server_does_not_start_with_the_sending_token` |

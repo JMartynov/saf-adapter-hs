@@ -69,7 +69,7 @@ from .customer_tickets import CustomerTickets
 from .exports import knowledge_items, load_provider, templates
 from .field_changes import FieldChanges
 from .hold import counts_as_held
-from .portal import WriteGuard
+from .portal import AccountGuard, WriteGuard
 from .replies import ConversationReplies, VisibleMessages
 from .search import SearchOnHubSpot
 from .unread import MORE_IS_MISSING, unread_conversation
@@ -105,7 +105,7 @@ class HubSpotAdapter:
         self.settings = settings
         self.client = client
         sandbox = settings.sandbox()
-        self.write_guard = WriteGuard(sandbox.portal_guard)
+        self.write_guard = WriteGuard(sandbox.portal_guard, settings.test_account_id)
         self._guard_live(client)
         self._assoc = sandbox.pipeline_mapping.association_type_ids
         self._pipelines = sandbox.pipeline_mapping
@@ -699,16 +699,19 @@ def _live_http(settings: HubSpotSettings, token_env: str) -> httpx.AsyncClient:
     token = os.environ.get(token_env, "")
     if not token:
         raise AuthError(f"environment variable {token_env} is not set")
-    return live_http(settings.base_url, token, settings.timeout_sec)
+    return live_http(settings.base_url, token, settings.timeout_sec, settings.ca_file)
 
 
 def create_adapter(config: Mapping[str, Any]) -> HubSpotAdapter:
     """Entry point ``saf.adapters: hubspot``."""
     settings = parse_settings(config)
+    account = settings.test_account_id
+    check = AccountGuard(account, settings.sandbox().portal_guard) if account else None
 
     def client(http: httpx.AsyncClient) -> HubSpotClient:
         return HubSpotClient(
             http,
+            preflight=check if settings.mode == "live" else None,
             get_max_attempts=settings.get_max_attempts,
             max_retry_wait_sec=settings.max_retry_wait_sec,
             total_sec=settings.timeout_sec + TRANSFER_SEC,

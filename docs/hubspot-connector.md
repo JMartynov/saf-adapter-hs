@@ -142,6 +142,8 @@ Keys of `adapter.settings` (`HubSpotSettings` in `config.py`). The names are fin
 | `reconcile_window_sec` | 180 | How long the core looks for a note whose outcome is unknown |
 | `timeout_sec`, `get_max_attempts`, `max_retry_wait_sec` | 15, 3, 10 | Longest wait for the connection and for each piece of an answer; the whole request ends 40 seconds later at the latest. How often and after what longest wait a read is repeated. Writes are never repeated |
 | `base_url` | `https://api.hubapi.com` | Live mode accepts no other address |
+| `test_account_id` | none | The number of the only account that may be used. Before the first request of any kind, also a read, HubSpot has to confirm that the key belongs to it and that it is a test account. The setup program sets it |
+| `ca_file` | none | A file (`.pem`) with one more certificate authority, for a company that reads HTTPS traffic |
 
 ## Versions of HubSpot's API
 
@@ -294,8 +296,8 @@ and pass it with `--policy-file`.
     emulator in the same process is not slowed down.
 - **No proxy (2026-12-30):** proxies named in the environment (`HTTPS_PROXY`, `ALL_PROXY`) are not used, because every
   request carries the key. The osTicket connector does the same. If your computer reaches HubSpot only through such a
-  proxy, the connector gets no connection: open an issue, a proxy could then become a setting. Certificate authorities
-  from `SSL_CERT_FILE` or `SSL_CERT_DIR` still count.
+  proxy, the connector gets no connection: open an issue, a proxy could then become a setting. The certificate
+  authorities of the operating system count, or only those from `SSL_CERT_FILE` or `SSL_CERT_DIR` if one of them is set.
 - **Notes:** `add_internal_note` checks the version (OCC), looks for an existing note with the `[ref:<correlation_id>]`
   anchor, posts once, then reads it back; a missing note raises `SilentWriteFailureError`. Any other error
   after the POST was sent (read-back 429, auth, not found, version read) is also raised as `SilentWriteFailureError`

@@ -172,11 +172,13 @@ class HubSpotClient:
         *,
         params: Mapping[str, Any] | None = None,
         json: Any = None,
+        guarded: bool = True,
     ) -> Any:
-        """Idempotent request (GET, search, batch read) with bounded retries."""
+        """Idempotent request (GET, search, batch read) with bounded retries. ``guarded=False``:
+        only for the check of the preflight itself."""
         for attempt in range(1, self._attempts + 1):
             try:
-                response = await self._send(_Request(method, path, params, json))
+                response = await self._send(_Request(method, path, params, json), guarded=guarded)
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 if attempt == self._attempts:
                     raise TransientNetworkError(f"{method} {_path_template(path)} failed") from exc
