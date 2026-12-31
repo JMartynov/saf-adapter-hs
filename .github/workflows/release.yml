@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75  # as in ci.yml
     defaults:
       run:
         working-directory: saf-adapter-hs
@@ -24,11 +24,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: saf-adapter-hs
+          fetch-depth: 0  # the results of the slow tests name a commit
           persist-credentials: false
+      - name: Which released core belongs to this version?
+        id: core
+        run: |
+          core="$(cat core-version.txt 2>/dev/null || true)"
+          [[ "$core" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::core-version.txt must name the tag of a released core, such as v0.1.0"; exit 1; }
+          echo "tag=$core" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
-          ref: ${{ vars.CORE_REF || 'main' }}
+          ref: refs/tags/${{ steps.core.outputs.tag }}
           token: ${{ secrets.CORE_READ_TOKEN || github.token }}
           path: support-agent-core
           persist-credentials: false

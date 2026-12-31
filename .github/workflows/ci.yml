@@ -18,7 +18,7 @@ concurrency:
 jobs:
   python:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 75  # for the first run: 24 to 30 minutes on Windows, Linux was never measured
     # The adapter SDK and ticket-sim live in the repository support-agent-core, checked out
     # next to this one (pyproject [tool.uv.sources]). While it is private: a read-only token in the secret
     # CORE_READ_TOKEN; optional variable CORE_REF selects the core branch (default: main).

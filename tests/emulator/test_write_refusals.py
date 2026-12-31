@@ -95,14 +95,24 @@ def test_emulator_adds_a_company_only_when_the_setting_is_on_and_none_fits() -> 
     assert linked[0] == 2
 
 
-@pytest.mark.parametrize("values", [{"tags": ["x"]}, {"tags": ["x"], "priority_ref": "HIGH"}])
-def test_a_field_hubspot_cannot_change_is_refused_and_nothing_is_written(
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"tags": ["x"]},
+        {"tags": ["x"], "priority_ref": "HIGH"},
+        {"priority_ref": "URGENT"},
+        {"status_ref": "4", "group_ref": "0", "assigned_staff_ref": "1"},
+    ],
+)
+def test_no_field_is_changed_without_an_approval_and_nothing_is_sent(
     wired: Wired, values: dict[str, Any]
 ) -> None:
     ticket = wired.ticket("mini_01_basic")
     before = asyncio.run(wired.adapter.get_ticket_bundle(ticket))
     patch = MetadataPatch.model_validate(values)
-    with pytest.raises(CapabilityNotSupportedError, match="tags"):
+    asked = len(wired.emulator.requests)
+    with pytest.raises(CapabilityNotSupportedError, match="apply_metadata_change"):
         asyncio.run(wired.adapter.update_metadata(ticket, patch, "saf-tags", mode="apply"))
+    assert len(wired.emulator.requests) == asked
     after = asyncio.run(wired.adapter.get_ticket_bundle(ticket))
     assert (after.version_token, after.priority_ref) == (before.version_token, before.priority_ref)

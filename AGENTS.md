@@ -6,10 +6,8 @@ repeat them.
 ## Checks
 
 ```bash
-uv run python -m saf_testkit.affected --run
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy
+uv run python -m saf_testkit.affected --run   # while you work
+uv run python -m saf_testkit.check            # before a pull request
 ```
 
 ## Always

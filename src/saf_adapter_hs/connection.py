@@ -26,6 +26,18 @@ class EmulatorTransport(httpx.MockTransport):
             self._on_close()
 
 
+def live_http(base_url: str, token: str, timeout_sec: float) -> httpx.AsyncClient:
+    """The one way to HubSpot. A proxy named in the environment is not used, because every request
+    carries the key. The certificate authorities of the environment (``SSL_CERT_FILE``) count."""
+    return httpx.AsyncClient(
+        base_url=base_url,
+        timeout=httpx.Timeout(timeout_sec),
+        headers={"Authorization": f"Bearer {token}"},
+        verify=httpx.create_ssl_context(),
+        trust_env=False,
+    )
+
+
 def connection_of(http: httpx.AsyncClient) -> ConnectionFacts:
     """The emulator only if this very client can do nothing but use its transport. A wrapper or a
     subclass, of the client or of the transport, could pass requests on, so neither is proof, and

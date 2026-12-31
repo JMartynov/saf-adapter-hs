@@ -40,6 +40,7 @@ from ..config import (
     check_live_base_url,
     is_placeholder,
 )
+from ..connection import live_http
 from ..errors import SandboxGuardError
 from . import fixtures
 from .added_companies import AddedCompanies
@@ -147,18 +148,16 @@ class HubSpotSimBackend:
         token = os.environ.get(self._token_env, "")
         if not token:
             raise SandboxGuardError(f"environment variable {self._token_env} is not set")
-        return httpx.AsyncClient(
-            base_url=self.settings.base_url,
-            timeout=15.0,
-            headers={"Authorization": f"Bearer {token}"},
-        )
+        return live_http(self.settings.base_url, token, 15.0)
 
     def client(self) -> HubSpotClient:
         """Every request through this client waits for the portal guard: reads,
         writes, ``seed``, ``run``, ``verify`` and ``cleanup`` alike."""
         if self._client is None:
             self._precheck()
-            self._client = HubSpotClient(self._http(), preflight=self._portal_check)
+            self._client = HubSpotClient(
+                self._http(), preflight=self._portal_check, rate_limit=self.sandbox.rate_limit
+            )
         return self._client
 
     def adapter(self) -> TicketSystemAdapter:

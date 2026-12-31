@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Mapping, Sequence, Set
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from ..mapper import parse_time
@@ -17,10 +18,12 @@ MAX_FILTERS_IN_GROUP = 6
 MAX_FILTERS = 18
 MAX_LIMIT = 200
 MAX_RESULTS = 10_000
-MAX_QUERY = 3_000
+#: Measured on a test portal on 31 December 2026; HubSpot's documents say 3,000.
+MAX_QUERY = 200
 #: Built-in text properties; HubSpot compares them without regard to upper and lower case.
 TEXTS = frozenset({"subject", "content", "name", "domain", "dealname", "email"})
 TIMES = ("hs_lastmodifieddate", "createdate")
+NUMBER = "hs_object_id"  # compared as a number: 9 comes before 10
 #: The properties that ``query`` is compared with. Only tickets are searched by text here.
 SEARCHED = ("subject", "content", "hs_pipeline_stage", "hs_ticket_category", "hs_object_id")
 
@@ -33,12 +36,16 @@ class SearchRefusedError(Exception):
 
 def _epoch_ms(value: Any) -> int:
     text = str(value or 0)
-    return int(text) if text.isdigit() else int(parse_time(text).timestamp() * 1000)
+    if text.isdigit():
+        return int(text)
+    return (parse_time(text) - datetime(1970, 1, 1, tzinfo=UTC)) // timedelta(milliseconds=1)
 
 
 def _values(actual: Any, value: Any, name: str) -> tuple[Any, Any]:
     if name in TIMES:
         return _epoch_ms(actual), _epoch_ms(value)
+    if name == NUMBER:
+        return int(actual or 0), int(value)
     return str(actual or ""), str(value)
 
 
@@ -108,6 +115,8 @@ def _check(asked: _Request, max_results: int) -> None:
 
 def _order(obj: Object, name: str) -> tuple[Any, int]:
     value = obj["properties"].get(name)
+    if name == NUMBER:
+        return int(value or 0), int(obj["id"])
     return (_epoch_ms(value) if name in TIMES else (value or ""), int(obj["id"]))
 
 

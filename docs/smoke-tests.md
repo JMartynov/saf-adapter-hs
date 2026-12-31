@@ -84,10 +84,11 @@ When runs with a real model must be repeated: [the rule](claude-mcp-quickstart.m
 | `mcp` | The real `saf-mcp-server` starts over stdio, lists exactly the 3 expected tools (`read_ticket`, `search_knowledge`, `write_note`) and ends by itself with no process left. With `--allow-writes`: it reads a ticket, writes one internal note, and HubSpot shows that note on an unchanged ticket | The HTTP transport, the other tools' results |
 | `claude` | A very small Claude call, and one that must use an MCP tool. It runs on a temporary emulator, never on HubSpot. `SKIP` without `--allow-claude` | Quality of the answers (that is what the end-to-end runs show) |
 | `rights` (only when named, never in `all`; live only) | Whether the key could send a reply or change a ticket. It sends two requests that HubSpot cannot carry out: a message without a text to a conversation that does not exist, and an unknown property on a ticket that does not exist. 403 is a `PASS` | Every other right. That a 403 comes from the rights and not, for example, from a proxy: compare it once with a key that has the right |
+| `compare` (only when named, never in `all`; live only, needs `--allow-writes`) | The emulator gives the same answers as the test portal to seven groups of questions, see [the list](emulator.md#comparison-with-hubspot). To be run by hand before each release | Everything that is listed there as not compared |
 | `workflow` | A ticket enters through the HubSpot API; the agent reads it, searches the knowledge base and records a note through the MCP server; HubSpot shows exactly one note and an unchanged ticket. The agent is Claude with `--allow-claude`. Without it, it is a **scripted stand-in, not Claude,** on the emulator, and the check is `SKIP` on live | The quality of the note (that is what the end-to-end runs show). Any reply to the customer: the smoke test has no such step yet and always shows it as `SKIP` |
 
-"Unchanged" compares subject, text, pipeline, stage, priority and owner. The modification date does change when a
-note is added.
+"Unchanged" compares subject, text, pipeline, stage, priority and owner. The emulator changes the
+modification date when a note is added; HubSpot does the same (`compare`, 31 December 2026).
 
 ## No garbage
 
@@ -166,7 +167,7 @@ a value.
   file once the server is connected.
 - The MCP server's process gets a short list of variables plus the key, nothing else: system paths and language,
   `SAF_AI_ENABLED`, and the proxy and certificate settings that this process uses too (`HTTP_PROXY`, `HTTPS_PROXY`,
-  `ALL_PROXY`, `NO_PROXY`, `SSL_CERT_FILE`, `SSL_CERT_DIR`). A proxy address with a password in it is therefore passed
+  `ALL_PROXY`, `NO_PROXY`, `SSL_CERT_FILE`, `SSL_CERT_DIR`). The connector itself uses no proxy. A proxy address with a password in it is therefore passed
   on as well. With Claude, the Claude Code process starts the server and decides what else it passes on.
 - The smoke test's guard runs first. The MCP server gets the same key and configuration, and its adapter checks the portal
   id against both lists again before its first live write. It does not check before reading.

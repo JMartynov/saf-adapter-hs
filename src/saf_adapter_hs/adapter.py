@@ -24,7 +24,6 @@ from saf_adapter_sdk import (
     CapabilityNotSupportedError,
     ChangeBatch,
     ChangeDisplay,
-    ChangedTicket,
     ConnectionFacts,
     FieldChange,
     MetadataChangeRequest,
@@ -45,24 +44,26 @@ from saf_adapter_sdk import (
     ValidationAdapterError,
     WriteResult,
     is_same_version,
+    settings_hash,
     trim_bundle,
 )
 from saf_adapter_sdk.models import TicketState
 from saf_adapter_sdk.search import StatusCount, TicketPage, TicketQuery
 
-from . import SAF_SDK_API_MAJOR, mapper, recalculated, settle
+from . import SAF_SDK_API_MAJOR, changes, mapper, recalculated, settle
 from .attachments import ATTACHMENT_IDS, attachment_meta, is_file_id, with_short_names
-from .client import HubSpotClient
+from .client import TRANSFER_SEC, HubSpotClient, before_the_write
 from .config import (
     CHANGE_TOKEN_ENV,
     REPLY_TOKEN_ENV,
+    USUAL_RATE_LIMIT,
     FieldChangeSettings,
     HubSpotSettings,
     ReplySettings,
     is_placeholder,
     parse_settings,
 )
-from .cursor import decode_cursor, encode_cursor
+from .connection import live_http
 from .customer_tickets import CustomerTickets
 from .exports import knowledge_items, load_provider, templates
 from .field_changes import FieldChanges
@@ -81,12 +82,6 @@ PAGE_LIMIT = 100
 MAX_TIMELINE_OBJECTS = 200  # bundle window only; note lookups read every association
 ASSOCIATION_PAGE = 500
 MAX_ATTACHMENTS = 10  # the newest; each needs a request and room in the capped bundle
-_PATCH_FIELDS = {
-    "status_ref": "hs_pipeline_stage",
-    "priority_ref": "hs_ticket_priority",
-    "group_ref": "hs_pipeline",
-    "assigned_staff_ref": "hubspot_owner_id",
-}
 
 
 def _numeric(value: str) -> int:
@@ -113,7 +108,7 @@ class HubSpotAdapter:
         self._guard_live(client)
         self._assoc = sandbox.pipeline_mapping.association_type_ids
         self._pipelines = sandbox.pipeline_mapping
-        self._rate = settings.rate_limit or sandbox.rate_limit
+        self._rate = settings.effective_rate_limit() or USUAL_RATE_LIMIT
         bot = settings.bot_actor_ref or sandbox.bot_actor_ref
         self._bot = None if is_placeholder(bot) else bot
         self._provider = load_provider(settings.context_provider)
@@ -188,51 +183,12 @@ class HubSpotAdapter:
             supports_ticket_search=True,
             supports_ticket_finder=True,
             metadata_apply_fields=self._changes.fields,
+            settings_sha256=settings_hash(self.settings.what_is_read()),
         )
 
     # ------------------------------------------------------------------ reads
     async def pull_changes(self, cursor: str | None) -> ChangeBatch:
-        state = decode_cursor(cursor)
-        body: dict[str, Any] = {
-            "filterGroups": [
-                {
-                    "filters": [
-                        {
-                            "propertyName": "hs_lastmodifieddate",
-                            "operator": "GTE",
-                            "value": str(int(state.get("since") or 0)),
-                        }
-                    ]
-                }
-            ],
-            "sorts": [{"propertyName": "hs_lastmodifieddate", "direction": "ASCENDING"}],
-            "properties": ["hs_lastmodifieddate"],
-            "limit": PAGE_LIMIT,
-        }
-        if state.get("after"):
-            body["after"] = state["after"]
-        data = await self.client.read("POST", f"{TICKETS}/search", json=body)
-        results = data.get("results") or []
-        items = [
-            ChangedTicket(
-                ticket_id=str(r["id"]),
-                updated_at=mapper.parse_time(r["properties"]["hs_lastmodifieddate"]),
-                version_token=mapper.version_of(r),
-            )
-            for r in results
-        ]
-        after = ((data.get("paging") or {}).get("next") or {}).get("after")
-        if after:
-            return ChangeBatch(
-                items=items,
-                has_more=True,
-                next_cursor=encode_cursor({"since": state.get("since"), "after": after}),
-            )
-        newest = max((i.updated_at for i in items), default=None)
-        since = int(newest.timestamp() * 1000) if newest else state.get("since") or 0
-        return ChangeBatch(
-            items=items, has_more=False, next_cursor=encode_cursor({"since": since, "after": None})
-        )
+        return await changes.pull(self.client, cursor)
 
     async def read_ticket(self, ticket_id: str) -> dict[str, Any]:
         return await self._ticket(ticket_id)
@@ -578,8 +534,9 @@ class HubSpotAdapter:
     ) -> WriteResult:
         if not mapper.CORRELATION_ID.fullmatch(correlation_id):  # it could not be found again
             raise ValidationAdapterError("correlation_id must be saf-…, conf-… or smoke-…")
-        actual = await self._check_version(ticket_id, expected_version)  # 1. OCC first
-        existing = await self.find_note_by_correlation_id(ticket_id, correlation_id)  # 2.
+        with before_the_write():
+            actual = await self._check_version(ticket_id, expected_version)  # 1. OCC first
+            existing = await self.find_note_by_correlation_id(ticket_id, correlation_id)  # 2.
         if existing is not None:
             return WriteResult(
                 ok=True,
@@ -589,7 +546,8 @@ class HubSpotAdapter:
                 already_existed=True,
                 new_version=await self.get_ticket_version(ticket_id),
             )
-        before = await self._before_note(ticket_id, actual)
+        with before_the_write():
+            before = await self._before_note(ticket_id, actual)
         association: dict[str, Any] = {
             "to": {"id": ticket_id},
             "types": [
@@ -673,34 +631,14 @@ class HubSpotAdapter:
         expected_version: str | None = None,
         mode: Literal["dry_run", "apply"] = "dry_run",
     ) -> WriteResult:
-        unknown = sorted(patch.model_dump(exclude_none=True).keys() - _PATCH_FIELDS.keys())
-        if mode == "apply" and unknown:  # success would say that they were changed
-            raise CapabilityNotSupportedError(f"hubspot cannot change: {', '.join(unknown)}")
-        version = await self._check_version(ticket_id, expected_version)
-        properties = {
-            hs: value
-            for field, hs in _PATCH_FIELDS.items()
-            if (value := getattr(patch, field)) is not None
-        }
-        if mode == "dry_run" or not properties:
-            return WriteResult(
-                ok=True,
-                ticket_id=ticket_id,
-                correlation_id=correlation_id,
-                new_version=version,
-                dry_run=mode == "dry_run",
-            )
-        await self.client.write(
-            "PATCH",
-            f"{TICKETS}/{ticket_id}",
-            json={"properties": properties},
-            correlation_id=correlation_id,
-        )
+        if mode == "apply":  # it knows neither the old values nor the end of an approval
+            raise CapabilityNotSupportedError("changes need an approval: apply_metadata_change")
         return WriteResult(
             ok=True,
             ticket_id=ticket_id,
             correlation_id=correlation_id,
-            new_version=await self.get_ticket_version(ticket_id),
+            new_version=await self._check_version(ticket_id, expected_version),
+            dry_run=True,
         )
 
     # ------------------------------------------------------------------ approved ticket changes
@@ -761,11 +699,7 @@ def _live_http(settings: HubSpotSettings, token_env: str) -> httpx.AsyncClient:
     token = os.environ.get(token_env, "")
     if not token:
         raise AuthError(f"environment variable {token_env} is not set")
-    return httpx.AsyncClient(
-        base_url=settings.base_url,
-        timeout=httpx.Timeout(settings.timeout_sec),
-        headers={"Authorization": f"Bearer {token}"},
-    )
+    return live_http(settings.base_url, token, settings.timeout_sec)
 
 
 def create_adapter(config: Mapping[str, Any]) -> HubSpotAdapter:
@@ -777,6 +711,8 @@ def create_adapter(config: Mapping[str, Any]) -> HubSpotAdapter:
             http,
             get_max_attempts=settings.get_max_attempts,
             max_retry_wait_sec=settings.max_retry_wait_sec,
+            total_sec=settings.timeout_sec + TRANSFER_SEC,
+            rate_limit=settings.effective_rate_limit(),
         )
 
     def later(

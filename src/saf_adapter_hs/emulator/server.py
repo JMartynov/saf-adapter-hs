@@ -136,6 +136,10 @@ LAST_UPDATED = "hs_notes_last_updated"  # moves with every note, e-mail and mess
 VERSION_ONLY = "hs_lastmodifieddate"  # the OCC version check reads only this property
 
 
+def _is_read(request: httpx.Request, path: str) -> bool:
+    return request.method == "GET" or path.endswith(("/search", "/batch/read"))
+
+
 class HubSpotEmulator:
     """Stateful fake of the HubSpot endpoints used by the plugin."""
 
@@ -423,6 +427,8 @@ class HubSpotEmulator:
         # Route on the raw (still percent-encoded) path, like a real server: an escaped "/" in an
         # id must not create new path segments.
         path = request.url.raw_path.decode("ascii").split("?", 1)[0]
+        if not _is_read(request, path) and self._fault("write_not_sent"):
+            raise httpx.ConnectError("emulated: no connection")
         self.requests.append((request.method, path))
         refused = self._refused_early(request, path)
         if refused is not None:
@@ -443,8 +449,7 @@ class HubSpotEmulator:
         """What stops a request before its body is read: the key, the rate limit, a fault."""
         if not self._key_accepted(request, path):
             return httpx.Response(401, json={"status": "error"})
-        is_read = request.method == "GET" or path.endswith(("/search", "/batch/read"))
-        if not is_read:
+        if not _is_read(request, path):
             return None
         if any(self._fault(name, consume=False) for name in ("rate_limit", "rate_limit_429")):
             return httpx.Response(429, headers={"Retry-After": "1"}, json={"status": "error"})

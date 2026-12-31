@@ -102,10 +102,10 @@ def _factory(config: Mapping[str, Any]) -> HubSpotAdapter:
     return make(*config.get("faults", ())).wired.adapter
 
 
-REPLY_CHECKS = ("CONF-16", "CONF-17", "CONF-18", "CONF-27", "CONF-28")
+REPLY_CHECKS = ("CONF-16", "CONF-17", "CONF-18", "CONF-27", "CONF-28", "CONF-30")
 
 
-# CONF-27 needs a core with adapter API 1.4, CONF-28 one with 2.2.
+# CONF-27 needs a core with adapter API 1.4, CONF-28 one with 2.2, CONF-30 one with 2.5.
 @pytest.mark.parametrize("check_id", [c for c in CHECK_IDS if c in REPLY_CHECKS])
 @pytest.mark.parametrize("configured", [True, False])
 def test_h07_tc_60_reply_conformance(check_id: str, configured: bool) -> None:
@@ -117,6 +117,7 @@ def test_h07_tc_60_reply_conformance(check_id: str, configured: bool) -> None:
         ticket_id=ticket,
         reply_ticket_id=ticket if configured else None,
         fault_config=lambda f: {"faults": [f]} if configured else plain,
+        not_sent_config={"faults": ["write_not_sent"]} if configured else None,
     )
     result = run(run_check(check_id, target))
     assert result.status == "passed", result.detail

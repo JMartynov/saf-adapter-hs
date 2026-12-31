@@ -15,8 +15,21 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from saf_adapter_sdk import RateLimitProfile, ValidationAdapterError
 
+from .pace import HUBSPOT_REQUESTS, is_too_fast
+
 DEFAULT_BASE_URL = "https://api.hubapi.com"
 PLACEHOLDER_PREFIX = "<"
+#: What the core is told without the setting. The client then keeps to ``pace.REQUESTS``.
+USUAL_RATE_LIMIT = RateLimitProfile(
+    requests_per_window=50, window_sec=10, max_concurrent_requests=5
+)
+
+
+def _check_rate_limit(limit: RateLimitProfile | None) -> None:
+    if limit is not None and is_too_fast(limit):
+        raise ValueError(
+            f"rate_limit allows more than HubSpot: {HUBSPOT_REQUESTS} requests in ten seconds"
+        )
 
 
 class PortalGuard(BaseModel):
@@ -57,15 +70,21 @@ class SandboxConfig(BaseModel):
     portal_guard: PortalGuard = PortalGuard()
     auth: dict[str, str] = Field(default_factory=lambda: {"token_env_var": "HUBSPOT_SANDBOX_TOKEN"})
     pipeline_mapping: PipelineMapping = PipelineMapping()
-    rate_limit: RateLimitProfile = RateLimitProfile(
-        requests_per_window=50, window_sec=10, max_concurrent_requests=5
-    )
+    rate_limit: RateLimitProfile | None = None
     bot_actor_ref: str | None = None
+
+    @model_validator(mode="after")
+    def _rate_limit_fits(self) -> SandboxConfig:
+        _check_rate_limit(self.rate_limit)
+        return self
 
     @classmethod
     def load(cls, path: Path) -> SandboxConfig:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        return cls.model_validate(data)
+        try:
+            return cls.model_validate(data)
+        except ValidationError as exc:
+            raise _invalid("invalid hubspot sandbox file", exc) from None
 
 
 class EmulatorSettings(BaseModel):
@@ -183,6 +202,7 @@ class HubSpotSettings(BaseModel):
     def _live_base_url(self) -> HubSpotSettings:
         if self.mode == "live":
             check_live_base_url(self.base_url)
+            _check_rate_limit(self.rate_limit)
         return self
 
     @model_validator(mode="after")
@@ -221,6 +241,26 @@ class HubSpotSettings(BaseModel):
         )
         return [*(name for name, wanted in optional if name and wanted), *self.customer_fields]
 
+    def what_is_read(self) -> dict[str, Any]:
+        """The settings that decide which data a run gets. Never a key, an address, a path or an
+        id of the account: the hash of these values is stored with each run."""
+        return {
+            "ticket_properties": sorted(self.extra_ticket_properties()),
+            "acl_scope_property": self.acl_scope_property,
+            "customer_fields": self.customer_fields,
+            "conversations": self.conversations_enabled,
+            "conversation_thread_property": self.conversation_thread_property,
+            "attachment_names": self.attachment_names_enabled,
+            "attachment_downloads": self.attachment_downloads_enabled,
+            "context_provider": self.context_provider,
+            "knowledge_file": self.knowledge_file is not None,
+            "templates_file": self.templates_file is not None,
+        }
+
+    def effective_rate_limit(self) -> RateLimitProfile | None:
+        """``None``: nobody has set one."""
+        return self.rate_limit or self.sandbox().rate_limit
+
     def sandbox(self) -> SandboxConfig:
         return SandboxConfig.load(self.sandbox_config) if self.sandbox_config else SandboxConfig()
 
@@ -229,8 +269,13 @@ def parse_settings(config: Mapping[str, Any]) -> HubSpotSettings:
     try:
         return HubSpotSettings.model_validate(dict(config))
     except ValidationError as exc:
-        fields = ", ".join(".".join(str(p) for p in e["loc"]) for e in exc.errors())
-        raise ValidationAdapterError(f"invalid hubspot adapter settings: {fields}") from None
+        raise _invalid("invalid hubspot adapter settings", exc) from None
+
+
+def _invalid(what: str, exc: ValidationError) -> ValidationAdapterError:
+    """Names the fields only. A message without a place is one of ours and holds no value."""
+    fields = ", ".join(".".join(str(p) for p in e["loc"]) or e["msg"] for e in exc.errors())
+    return ValidationAdapterError(f"{what}: {fields}")
 
 
 LIVE_API_HOST = "api.hubapi.com"

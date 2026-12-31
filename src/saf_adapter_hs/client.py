@@ -2,8 +2,9 @@
 
 * GET (and read-only POST searches/batch reads) retry 429/502/503/504 with ``Retry-After`` and
   bounded backoff with jitter.
-* Writes are sent exactly once: a timeout or lost connection raises
-  ``WriteTimeoutUnknownOutcome``; 5xx raises ``TransientNetworkError`` without a retry.
+* Writes are sent exactly once. Without a connection it is ``WriteNotSentError``; every later error
+  of the connection is ``WriteTimeoutUnknownOutcome``; 5xx raises ``TransientNetworkError``.
+* A whole request has a time limit; a request that reaches it counts as one without an answer.
 * Logs carry only method, path template, status and latency; never tokens or bodies.
 """
 
@@ -14,8 +15,8 @@ import logging
 import random
 import re
 import time
-from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Mapping
-from contextlib import asynccontextmanager
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Iterator, Mapping
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from typing import Any
 
@@ -25,14 +26,17 @@ from saf_adapter_sdk import (
     ConnectionFacts,
     NotFoundError,
     RateLimitError,
+    RateLimitProfile,
     TransientNetworkError,
     ValidationAdapterError,
+    WriteNotSentError,
     WriteTimeoutUnknownOutcome,
 )
 
+from . import pace
 from .connection import connection_of
 from .downloads import MAX_REDIRECTS, REDIRECTS, is_same_origin, next_url
-from .pace import RequestPace, SearchPace
+from .pace import Pace, RequestPace, SearchPace
 from .refusals import refusal_names
 
 log = logging.getLogger("saf_adapter_hs.http")
@@ -48,11 +52,26 @@ def silence_http_library() -> None:
 
 
 CHUNK_BYTES = 64 * 1024
+#: The limit of ``httpx`` counts for each piece of an answer: a slow answer could take for ever.
+#: The whole request gets this in addition [proposed, as in the osTicket connector].
+TRANSFER_SEC = 40.0
 RETRY_STATUS = frozenset({429, 502, 503, 504})
+#: Before the first byte of a request: no connection was opened, or none was free. Everything else
+#: may have left in part, also an error while sending.
+NOT_SENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 _ID_RE = re.compile(r"/\d+(?=/|$)")
 
 Sleep = Callable[[float], Awaitable[None]]
 Preflight = Callable[["HubSpotClient"], Awaitable[None]]
+
+
+@contextmanager
+def before_the_write() -> Iterator[None]:
+    """For the reads and checks before a write: if one gets no answer, the write was not sent."""
+    try:
+        yield
+    except (TransientNetworkError, httpx.HTTPError) as exc:
+        raise WriteNotSentError("no answer before the write, nothing was sent") from exc
 
 
 @dataclass(frozen=True)
@@ -95,10 +114,13 @@ class HubSpotClient:
         max_retry_wait_sec: float = 10.0,
         sleep: Sleep = asyncio.sleep,
         preflight: Preflight | None = None,
+        total_sec: float = 15.0 + TRANSFER_SEC,
+        rate_limit: RateLimitProfile | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         """``preflight`` runs once before the first request and must pass before any request
         (read or write) leaves this client; a failed preflight blocks every later request too.
-        ``ticket-sim`` uses it for the portal guard."""
+        ``ticket-sim`` uses it for the portal guard. ``rate_limit`` replaces the usual pace."""
         silence_http_library()
         self._http = http
         self._preflight = preflight
@@ -107,9 +129,17 @@ class HubSpotClient:
         self._attempts = get_max_attempts
         self._max_wait = max_retry_wait_sec
         self._sleep = sleep
+        self._total_sec = total_sec
         # Nobody shares the emulator in this process, so it need not be slowed down.
         self._pace = SearchPace(1000) if self.connection.emulator else SearchPace()
-        self._requests = None if self.connection.emulator else RequestPace()
+        self._requests: Pace | None = None
+        self._slots: asyncio.Semaphore | None = None
+        if not self.connection.emulator:
+            self._requests = RequestPace()
+            if rate_limit is not None:
+                count, window = rate_limit.requests_per_window, rate_limit.window_sec
+                self._requests = Pace(count, window, clock)
+                self._slots = asyncio.Semaphore(rate_limit.max_concurrent_requests)
         self.write_requests = 0  # every write that left this client (tests count POSTs)
 
     @property
@@ -225,7 +255,8 @@ class HubSpotClient:
         self, method: str, path: str, *, json: Any = None, correlation_id: str = ""
     ) -> Any:
         """Non-idempotent request: sent once, never retried (ADR-005)."""
-        await self.ensure_writable()
+        with before_the_write():
+            await self.ensure_writable()
         await self.book_write()
         return await self.write_booked(method, path, json=json, correlation_id=correlation_id)
 
@@ -233,15 +264,16 @@ class HubSpotClient:
         self, method: str, path: str, *, json: Any = None, correlation_id: str = ""
     ) -> Any:
         """``write`` after ``book_write``."""
-        await self.ensure_writable()
+        with before_the_write():
+            await self.ensure_writable()
+            await self._ensure_preflight()
         self.write_requests += 1
         try:
-            response = await self._send(_Request(method, path, json=json), booked=True)
-        except (httpx.TimeoutException, httpx.RemoteProtocolError, httpx.ReadError) as exc:
+            return self._result(await self._send(_Request(method, path, json=json), booked=True))
+        except NOT_SENT as exc:
+            raise WriteNotSentError(f"{method} {_path_template(path)} not sent") from exc
+        except (httpx.HTTPError, ValueError) as exc:  # ValueError: the answer is not JSON
             raise WriteTimeoutUnknownOutcome(correlation_id or "-") from exc
-        except httpx.TransportError as exc:  # failed before anything was sent (connect error)
-            raise TransientNetworkError(f"{method} {_path_template(path)} not sent") from exc
-        return self._result(response)
 
     # ----------------------------------------------------------------------------- helpers
 
@@ -265,17 +297,39 @@ class HubSpotClient:
     async def _send(
         self, request: _Request, *, guarded: bool = True, booked: bool = False
     ) -> httpx.Response:
-        method, path = request.method, request.path
         if guarded:
             await self._ensure_preflight()
-        if not booked:
-            await self._wait_for_turn(path)
+        if booked:  # no wait between the last look and the write, also not for other requests
+            return await self._exchange(request)
+        async with self._place():
+            await self._wait_for_turn(request.path)
+            return await self._exchange(request)
+
+    @asynccontextmanager
+    async def _place(self) -> AsyncIterator[None]:
+        """One of the places for requests at the same time, and no endless wait for it."""
+        if self._slots is None:
+            yield
+            return
+        try:
+            async with asyncio.timeout(pace.MAX_WAIT_SEC):
+                await self._slots.acquire()
+        except TimeoutError:
+            raise RateLimitError(retry_after_sec=pace.MAX_WAIT_SEC) from None
+        try:
+            yield
+        finally:
+            self._slots.release()
+
+    async def _exchange(self, request: _Request) -> httpx.Response:
+        method, path = request.method, request.path
         started = time.perf_counter()
         status = "error"
         try:
-            response = await self._http.request(
-                method, path, params=request.params, json=request.json
-            )
+            async with self._whole_request():
+                response = await self._http.request(
+                    method, path, params=request.params, json=request.json
+                )
             status = str(response.status_code)
             return response
         finally:
@@ -286,6 +340,15 @@ class HubSpotClient:
                 status,
                 (time.perf_counter() - started) * 1000,
             )
+
+    @asynccontextmanager
+    async def _whole_request(self) -> AsyncIterator[None]:
+        """Too long is the same as a lost answer. Cancelling from outside stays what it is."""
+        try:
+            async with asyncio.timeout(self._total_sec):
+                yield
+        except TimeoutError:
+            raise httpx.ReadTimeout("the whole answer took too long") from None
 
     def _backoff(self, attempt: int, retry_after: str | None) -> float:
         if retry_after is not None:

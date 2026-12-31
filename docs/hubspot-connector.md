@@ -122,7 +122,7 @@ bot_actor_ref: "<PRIVATE_APP_OWNER_OR_BOT_REF>"
 | --- | --- |
 | Capabilities | All as listed. Added later: `supports_ticket_search` and `supports_ticket_finder` (on), `supports_customer_replies` and `metadata_apply_fields` (off until configured) |
 | `respx` or an ASGI app as the emulator | An `httpx` transport in the same process, see [emulator.md](emulator.md) |
-| Loss of the connection always means an unknown outcome | The same. An error while the stored note is confirmed is `SilentWriteFailureError`; a 5xx answer to the POST is `TransientNetworkError`. In both cases the core looks for the note |
+| Loss of the connection always means an unknown outcome | The same once a write may have left. Without any connection it is `WriteNotSentError` (see the notes on the client below). An error while the stored note is confirmed is `SilentWriteFailureError`; a 5xx answer to the POST is `TransientNetworkError`. In both cases the core looks for the note |
 | Knowledge from HubSpot | From exported files (`knowledge_file`, `templates_file`) |
 
 ## Settings
@@ -138,14 +138,14 @@ Keys of `adapter.settings` (`HubSpotSettings` in `config.py`). The names are fin
 | `customer_fields` | empty | See [Form fields](#form-fields) |
 | `field_changes` | off | See [Ticket changes after an approval](#ticket-changes-after-an-approval-off-by-default) |
 | `context_provider` | none | `module:function` that adds facts about the customer |
-| `rate_limit` | from `sandbox_config` | Requests per time window and at the same time |
+| `rate_limit` | from `sandbox_config`, else 80 requests in 10 seconds | How many requests each client starts in a time window (`requests_per_window`, `window_sec`), and how many run at the same time (`max_concurrent_requests`). See "Pace of the requests" below |
 | `reconcile_window_sec` | 180 | How long the core looks for a note whose outcome is unknown |
-| `timeout_sec`, `get_max_attempts`, `max_retry_wait_sec` | 15, 3, 10 | Time limit of a request; how often and after what longest wait a read is repeated. Writes are never repeated |
+| `timeout_sec`, `get_max_attempts`, `max_retry_wait_sec` | 15, 3, 10 | Longest wait for the connection and for each piece of an answer; the whole request ends 40 seconds later at the latest. How often and after what longest wait a read is repeated. Writes are never repeated |
 | `base_url` | `https://api.hubapi.com` | Live mode accepts no other address |
 
 ## Conformance Suite in CI
 
-The checks CONF-01 to CONF-28 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
+The checks CONF-01 to CONF-31 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
 [adapter-plugins.md](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-plugins.md).
 
 1. The workflow `.github/workflows/ci.yml`, job `python`, runs on every pull request, on `main` and every night. It checks
@@ -201,6 +201,8 @@ so if a colleague edits it later. The default is empty: nothing is shown.
 | `fields` | Required. Any of `pipeline`, `stage`, `priority`, `owner`. The core has its own list on top |
 | `token_env` | Live: variable with the token that may change tickets, default `HUBSPOT_CHANGE_TOKEN`; must differ from `settings.token_env`, which can be neither this default name nor `HUBSPOT_REPLY_TOKEN`. Set it only in the approver's terminal: the MCP server refuses to start with it |
 
+- This is the only way to change a field. The older method `update_metadata` changes nothing: it refuses `mode="apply"`
+  before any request, because it knows no approval. Its dry run compares the version and stays.
 - A real portal is changed only if it is a test portal (as for customer replies), whatever the core's settings say.
 - The stage must belong to the pipeline of the ticket after the change. A move to another pipeline needs its stage in the
   same proposal. Teams cannot be changed.
@@ -242,8 +244,37 @@ and pass it with `--policy-file`.
 
 - **Client (`client.py`):** reads (GET, search, batch read) retry 429/502/503/504 and transport errors up to
   `get_max_attempts`, honouring `Retry-After` (capped by `max_retry_wait_sec`); writes are sent once. A write that
-  times out raises `WriteTimeoutUnknownOutcome`; the caller reconciles with `find_note_by_correlation_id`. Logs hold
+  times out raises `WriteTimeoutUnknownOutcome`; the caller reconciles with `find_note_by_correlation_id`.
+  `WriteNotSentError` (adapter API 2.5) says that nothing left: the connection was refused or timed out while it was being
+  opened, none was free, or a read before the write got no answer. **Every other error is unclear**, also an error while
+  sending, a broken answer and the total time limit. Before 2026-12-30 an error while sending counted as "not sent".
+  A 5xx answer to a write stays `TransientNetworkError`, which says nothing about the outcome. Logs hold
   only method, path template, status and latency.
+- **List of changed tickets (`changes.py`, 2026-12-30):** `pull_changes` continues from the time of the last change, never
+  from a position, because a changed ticket moves to the end and the others move up. HubSpot sorts by one property only, so
+  if one moment fills a page, its tickets are read by their number. A new round goes back by one minute [proposed], because
+  HubSpot's search shows a change late (10 to 30 seconds were seen after a seed; the delay is not measured). A ticket may come
+  twice; the caller ignores what it knows. No program uses the list yet.
+- **Time limit of a whole request (2026-12-30):** `timeout_sec` counts for each piece of an answer, so a slow answer could
+  take for ever. A request, from the connection to the last byte, therefore ends after `timeout_sec` + 40 seconds
+  [proposed, the same as in the osTicket connector]. A read may then be repeated; a write has an unclear outcome and is not.
+  The waits for HubSpot's limits do not count. The download of a file has the time limit of the core instead.
+- **Pace of the requests (2026-12-30):** `rate_limit` really limits the client; before, it was only reported to the core.
+  - It counts for each key: the normal one, the one for replies and the one for changes. Another program with the same key
+    is not seen, so choose a lower value then.
+  - More than 100 requests in ten seconds is refused at the start: that is what HubSpot allows every account. Professional
+    and Enterprise accounts may send 190; the connector does not make use of that. With a window longer than ten seconds
+    the same 100 count, because all of them may start at once.
+  - Whoever would wait longer than 30 seconds in the queue gets a `RateLimitError` at once, and so does whoever waited 30 seconds
+    for a free place (`max_concurrent_requests`). So avoid a long window with few requests.
+  - A write does not wait for a free place (`max_concurrent_requests`), because nothing may stand between the last look
+    and the write. The download of a file is not counted. `daily_quota` is only passed on to the core.
+  - Without the setting nothing changes: the client keeps to 80 requests in 10 seconds and the core is told 50. The
+    emulator in the same process is not slowed down.
+- **No proxy (2026-12-30):** proxies named in the environment (`HTTPS_PROXY`, `ALL_PROXY`) are not used, because every
+  request carries the key. The osTicket connector does the same. If your computer reaches HubSpot only through such a
+  proxy, the connector gets no connection: open an issue, a proxy could then become a setting. Certificate authorities
+  from `SSL_CERT_FILE` or `SSL_CERT_DIR` still count.
 - **Notes:** `add_internal_note` checks the version (OCC), looks for an existing note with the `[ref:<correlation_id>]`
   anchor, posts once, then reads it back; a missing note raises `SilentWriteFailureError`. Any other error
   after the POST was sent (read-back 429, auth, not found, version read) is also raised as `SilentWriteFailureError`

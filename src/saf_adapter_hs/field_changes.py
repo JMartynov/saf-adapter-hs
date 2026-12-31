@@ -31,7 +31,7 @@ from saf_adapter_sdk import (
 )
 
 from . import mapper
-from .client import HubSpotClient
+from .client import HubSpotClient, before_the_write
 from .config import FieldChangeSettings
 from .portal import Portal, TestBasis
 
@@ -175,13 +175,14 @@ class FieldChanges:
         self, request: MetadataChangeRequest, still_allowed: StillAllowed | None = None
     ) -> WriteResult:
         self._require_enabled(request)
-        client = await self._client()
-        await self._check_test_target(client, request.test_only)
-        # Both now, so that nothing stands between the last look and the PATCH: the check of the
-        # portal and a wait for HubSpot's limit.
-        await client.ensure_writable()
-        await client.book_write()
-        await self._last_look(client, request)
+        with before_the_write():
+            client = await self._client()
+            await self._check_test_target(client, request.test_only)
+            # Both now, so that nothing stands between the last look and the PATCH: the check of
+            # the portal and a wait for HubSpot's limit.
+            await client.ensure_writable()
+            await client.book_write()
+            await self._last_look(client, request)
         if still_allowed is not None:
             still_allowed()
         await client.write_booked(  # exactly one request, never retried

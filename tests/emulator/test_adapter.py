@@ -124,6 +124,7 @@ def test_tc_05_01_conformance_suite(tmp_path: Any, monkeypatch: pytest.MonkeyPat
     # One less than the long ticket has; the real limit is in test_incomplete_tickets.py.
     monkeypatch.setattr("saf_adapter_hs.adapter.MAX_TIMELINE_OBJECTS", 79)
     probe = wire()
+    monkeypatch.setattr("saf_adapter_hs.changes.CHANGES_LIMIT", 2)  # several pages for CONF-31
     extra: dict[str, Any] = {}
     if hasattr(conformance, "StoredNote"):  # a core with CONF-20
         extra["stored_note"] = _stored_note
@@ -141,6 +142,8 @@ def test_tc_05_01_conformance_suite(tmp_path: Any, monkeypatch: pytest.MonkeyPat
         same_customer_ticket_id=_add_ticket_of_same_contact(probe.emulator, int(shown)),
         large_ticket_id=probe.ticket("mini_03_long"),
         incomplete_ticket_id=probe.ticket("mini_03_long"),
+        not_sent_config=_emulator_config(["write_not_sent"]),
+        changes_config=_emulator_config(),
         **extra,
     )
     out = Path(os.environ.get("SAF_CONFORMANCE_REPORT") or tmp_path / "saf-conformance-report.json")

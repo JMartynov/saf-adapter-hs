@@ -3,18 +3,28 @@ for one key. One ticket needs many requests, so some tickets read together would
 
 from __future__ import annotations
 
+import math
 import time
 from collections import deque
 from collections.abc import Callable
 
-from saf_adapter_sdk import RateLimitError
+from saf_adapter_sdk import RateLimitError, RateLimitProfile
 
 SEARCHES_PER_SECOND = 5
 #: Less than the 100 that HubSpot allows: other programs may use the same key.
 REQUESTS = 80
 REQUEST_WINDOW_SEC = 10.0
+#: What HubSpot allows every account. Professional and Enterprise accounts may send 190.
+HUBSPOT_REQUESTS = 100
 #: Whoever would wait longer gets an error at once, as after a refusal by HubSpot.
 MAX_WAIT_SEC = 30.0
+
+
+def is_too_fast(limit: RateLimitProfile) -> bool:
+    """Whether ten seconds could hold more requests than HubSpot allows: all requests of a window
+    may start at once, and ten seconds touch several short windows."""
+    windows = math.ceil(REQUEST_WINDOW_SEC / limit.window_sec)
+    return limit.requests_per_window * windows > HUBSPOT_REQUESTS
 
 
 class Pace:

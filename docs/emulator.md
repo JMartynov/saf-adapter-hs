@@ -34,6 +34,7 @@ Configured per fixture case (`fault_injection`) or per run:
 | Fault | Effect |
 | --- | --- |
 | `write_timeout_after_commit` | Note is stored, response times out → adapter must raise `WriteTimeoutUnknownOutcome` |
+| `write_not_sent` | Once: no connection for a write of any kind (note, reply, ticket change) → `WriteNotSentError` |
 | `occ_version_bump` | Ticket changes between read and write → `StaleContextError` |
 | `silent_200_no_persist` | 200 returned but nothing stored → caught by before/after verify |
 | `rate_limit`, `rate_limit_429` | 429 with `Retry-After` → `RateLimitError` |
@@ -58,7 +59,8 @@ Customer replies (`emulator/conversations.py`), each used once; the notes' fault
 
 Test helpers on `HubSpotEmulator.conversations`: `open_thread`, `receive` (customer message), `comment`,
 `update_thread`, `customer_address`, `texts`. A message also changes the ticket version by default
-(`touch_ticket`); **whether live HubSpot does this is not verified.**
+(`touch_ticket`); **whether live HubSpot does this is not verified.** The comparison below does not cover it, because it
+creates no conversation thread.
 
 ## Sim backend
 
@@ -112,14 +114,14 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
   thread messages. Routing uses the raw, percent-encoded path.
 - **Search:** filters (EQ, IN, BETWEEN, GT/GTE/LT/LTE, HAS_PROPERTY, NOT_HAS_PROPERTY, CONTAINS_TOKEN as a
   substring match), `query`, one sort rule, paging and `total`. A request over a documented limit gets a 400: 5 filter
-  groups, 6 filters in each and 18 in all, 200 results per page, 10,000 per search. So does an unknown operator. **A guess
-  until the live test:** each word of `query` must be the beginning of a word in the subject, description, stage,
+  groups, 6 filters in each and 18 in all, 200 results per page, 10,000 per search. So does an unknown operator, and a `query` with more than
+  200 characters. As in HubSpot (compared on 31 December 2026), each word of `query` must be the beginning of a word in the subject, description, stage,
   category or ticket ID. The limit of 5 searches per second is kept by the client and not checked by the emulator.
 - **Files:** `HubSpotEmulator.add_file(name, content)` stores a made-up file and returns its id for
   `hs_attachment_ids`. `download_location` makes `/download` answer with a redirect instead of the file; the emulated
   file host refuses a request that carries the key.
 - **Clock and versions:** a logical clock (one-second steps); every change bumps `hs_lastmodifieddate`, which is the
-  OCC version token. A note on a ticket also bumps the ticket; **whether live HubSpot does this is not verified.**
+  OCC version token. A note on a ticket also bumps the ticket; HubSpot does the same (compared on 31 December 2026).
 - **Property history:** kept for `hs_pipeline_stage`, `hs_ticket_priority` and `hubspot_owner_id`, with `sourceId`
   so `list_audit_events` and echo suppression can be tested.
 - **Back-dated seed (emulator only):** after a ticket is created, its `createdate` and the history rows written at
@@ -164,6 +166,37 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
     `/account-info/v3/details` must be allowed and not forbidden, before the first write.
 - **Measured:** the generic suite (19 cases) runs `ticket-sim all` in about 0.5 s on a
   developer laptop.
+
+## Comparison with HubSpot
+
+The emulator imitates HubSpot from its documents and from single observations. One command asks a test portal and a new
+emulator the same questions and fails when an answer differs:
+
+```bash
+uv run python scripts/smoke.py compare --backend live --allow-live-sandbox --allow-writes --env-file <private-config>/.env --config <private-config>/config/hubspot_sandbox.yaml
+```
+
+**First run against a test portal: 31 December 2026.** One of 41 answers differed: HubSpot refuses a search text with more than 200
+characters, although its documents allow 3,000. The emulator now does the same, and a second run found no
+difference. Run the comparison by hand before each release. It creates two marked tickets and one note and deletes them; guards and cleanup are those of the
+[smoke tests](smoke-tests.md).
+
+| Question | Compared |
+| --- | --- |
+| Ticket as stored | Subject, description and priority with special characters, umlauts, tags and an emoji |
+| Search with words | Several words, another order, upper case, part of a word, a missing word, special characters |
+| Search by number and time | Ticket numbers compared as numbers; the exact millisecond of a change. The list of changed tickets relies on both |
+| Limits of the search | The highest allowed value and one more: results, filter groups, filters, sort rules, position, length of the text |
+| What does not exist | A missing ticket alone and in a list, an unknown property |
+| Refused records | A ticket without a stage, an unknown property, an address under `.test` |
+| Internal note | Whether it changes the version of the ticket, and whether HubSpot changes its text |
+
+**After a `FAIL`** correct the emulator, or, if the difference may stay, add it with its reason to `KNOWN` in
+`tests/smoke/compare.py`. The list is empty: no known difference is left. An entry that is not true any more fails too.
+
+**Not compared:** a message and the version of the ticket (the test creates no conversation thread), merged tickets (a merge
+cannot be undone, and the cleanup never deletes a merged ticket), and how late the search shows a change (a time, not
+an answer). These stay open guesses.
 
 ## Review round 1 changes
 
