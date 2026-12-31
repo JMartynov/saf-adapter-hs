@@ -46,8 +46,8 @@ class Difference:
     reason: str
 
 
-#: (question, fact) → the difference. Empty until the first run against a test portal. An entry that
-#: is not true any more fails the check, so the list cannot go stale.
+#: (question, fact) → the difference. None is known after the run of 31 December 2026. An entry
+#: that is not true any more fails the check, so the list cannot go stale.
 KNOWN: dict[tuple[str, str], Difference] = {}
 #: Open points that this check cannot settle, each with its reason.
 NOT_COMPARED = {

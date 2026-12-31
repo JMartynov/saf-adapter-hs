@@ -114,8 +114,8 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
   thread messages. Routing uses the raw, percent-encoded path.
 - **Search:** filters (EQ, IN, BETWEEN, GT/GTE/LT/LTE, HAS_PROPERTY, NOT_HAS_PROPERTY, CONTAINS_TOKEN as a
   substring match), `query`, one sort rule, paging and `total`. A request over a documented limit gets a 400: 5 filter
-  groups, 6 filters in each and 18 in all, 200 results per page, 10,000 per search. So does an unknown operator. **A guess
-  until the comparison below has run:** each word of `query` must be the beginning of a word in the subject, description, stage,
+  groups, 6 filters in each and 18 in all, 200 results per page, 10,000 per search. So does an unknown operator, and a `query` with more than
+  200 characters. As in HubSpot (compared on 31 December 2026), each word of `query` must be the beginning of a word in the subject, description, stage,
   category or ticket ID. The limit of 5 searches per second is kept by the client and not checked by the emulator.
 - **Files:** `HubSpotEmulator.add_file(name, content)` stores a made-up file and returns its id for
   `hs_attachment_ids`. `download_location` makes `/download` answer with a redirect instead of the file; the emulated
@@ -192,7 +192,7 @@ difference. Run the comparison by hand before each release. It creates two marke
 | Internal note | Whether it changes the version of the ticket, and whether HubSpot changes its text |
 
 **After a `FAIL`** correct the emulator, or, if the difference may stay, add it with its reason to `KNOWN` in
-`tests/smoke/compare.py`. The list is empty until the first run. An entry that is not true any more fails too.
+`tests/smoke/compare.py`. The list is empty: no known difference is left. An entry that is not true any more fails too.
 
 **Not compared:** a message and the version of the ticket (the test creates no conversation thread), merged tickets (a merge
 cannot be undone, and the cleanup never deletes a merged ticket), and how late the search shows a change (a time, not

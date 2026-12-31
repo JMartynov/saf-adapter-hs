@@ -8,8 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import ValidationError
-from saf_adapter_sdk import AdapterError
+from saf_adapter_sdk import AdapterError, ValidationAdapterError
 
 from saf_adapter_hs.config import SandboxConfig
 from saf_adapter_hs.emulator.sim_backend import (
@@ -59,18 +58,13 @@ class Options:
 # ------------------------------------------------------------------ the connection
 
 
-def _fields(exc: ValidationError) -> str:
-    """Names only: pydantic's own text repeats the values."""
-    return ", ".join(".".join(str(p) for p in e["loc"]) or e["msg"] for e in exc.errors())
-
-
 def load_sandbox(path: Path | None) -> SandboxConfig:
     if path is None:
         raise SmokeError("--config is missing: the sandbox configuration with the portal guard")
     try:
         return SandboxConfig.load(path)
-    except ValidationError as exc:
-        raise SmokeError(f"--config {path} has invalid settings: {_fields(exc)}") from None
+    except ValidationAdapterError as exc:  # names the fields, never a value
+        raise SmokeError(f"--config {path}: {exc}") from None
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
         raise SmokeError(f"cannot read --config {path} ({type(exc).__name__})") from None
 
