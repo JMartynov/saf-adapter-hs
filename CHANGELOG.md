@@ -2,6 +2,7 @@
 
 ## 0.1.0 (not released yet)
 
+- `docs/errors.md` explains every message and what helps; the README names use cases and how to report an error.
 - The first public version: the connector, and an emulator with made-up tickets for trying it out without a helpdesk.
 - No ticket field is changed without an approval: `update_metadata(mode="apply")` is refused and sends nothing. Before, a
   program could change priority, stage, pipeline and owner with it. Approved changes (`field_changes`) are not affected.
