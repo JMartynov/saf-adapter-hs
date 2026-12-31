@@ -14,6 +14,6 @@ are set; "by when" names the event before which a point has to be settled.
 | Customer replies: the points under [Unverified, check live](customer-replies.md#unverified-check-live) | Maintainer | Before replies to real customers |
 | Scopes and details of HubSpot's answers that are marked "unverified" or "to check on the portal" in the [description of the connector](hubspot-connector.md) | Maintainer | Before the function is switched on for a production account |
 | Whether the emulator still answers like HubSpot. The [comparison](emulator.md#comparison-with-hubspot) ran on 31 December 2026 on one test account and found no difference after one correction; HubSpot can change | Maintainer | Before each release |
-| The link to the ticket chat, clicked in a HubSpot ticket ([guide](chat-link-in-the-ticket.md), [core #3](https://github.com/JMartynov/support-agent-core/issues/3)) | Maintainer | Before the first release |
-| The automatic checks on GitHub: none has run there yet ([core #45](https://github.com/JMartynov/support-agent-core/issues/45)) | Maintainer | When GitHub Actions is switched on |
+| The link to the ticket chat, clicked in a HubSpot ticket ([guide](chat-link-in-the-ticket.md), [core #2](https://github.com/JMartynov/support-agent-core/issues/2)) | Maintainer | Before the first release |
+| The automatic checks on GitHub: none has run there yet ([core #5](https://github.com/JMartynov/support-agent-core/issues/5)) | Maintainer | When GitHub Actions is switched on |
 | The support chat scenarios (`--suite chat`) with a real Claude ([guide](claude-mcp-quickstart.md)) | Maintainer | Before the first release |
