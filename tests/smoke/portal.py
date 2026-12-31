@@ -20,6 +20,7 @@ from saf_adapter_sdk import (
 )
 
 from saf_adapter_hs.adapter import HubSpotAdapter
+from saf_adapter_hs.associations import associations_path
 from saf_adapter_hs.emulator.sim_backend import HubSpotSimBackend
 from saf_adapter_hs.mapper import correlation_of, parse_time
 
@@ -131,7 +132,7 @@ class Portal:
 
     async def linked(self, kind: str, object_id: str, to: str) -> list[str]:
         """Ids of all ``to`` objects associated with one object, which must exist."""
-        path = f"/crm/v4/objects/{kind}/{object_id}/associations/{to}"
+        path = associations_path(kind, object_id, to)
         ids: list[str] = []
         params: dict[str, Any] = {"limit": 500}
         while True:

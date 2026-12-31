@@ -420,7 +420,7 @@ def test_note_lookup_reads_every_association() -> None:
     again = run(w.adapter.add_internal_note(ticket, "Synthetic note.", CID))
     assert again.already_existed and again.note_id == first.note_id
     assert w.emulator.note_posts[ticket] == 1
-    pages = [r for r in w.emulator.requests if "/crm/v4/" in r[1]]
+    pages = [r for r in w.emulator.requests if "/crm/objects/2026-09/" in r[1]]
     assert pages
 
 
@@ -570,4 +570,4 @@ def test_note_lookup_follows_association_pages() -> None:
     assert len(ids) == len(set(ids)) == 1101
     again = run(w.adapter.add_internal_note(ticket, "Synthetic note.", CID))
     assert again.already_existed and again.note_id == first.note_id
-    assert sum(1 for r in w.emulator.requests if "/crm/v4/" in r[1]) >= 3
+    assert sum(1 for r in w.emulator.requests if "/crm/objects/2026-09/" in r[1]) >= 3

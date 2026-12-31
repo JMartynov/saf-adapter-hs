@@ -82,7 +82,7 @@ def property_visible(http: httpx.Client, ticket: str) -> str:
 
 
 def associations_visible(http: httpx.Client, ticket: str) -> dict[int, str]:
-    path = f"/crm/v4/objects/tickets/{ticket}/associations/conversations"
+    path = f"/crm/objects/2026-09/tickets/{ticket}/associations/conversations"
     answer = http.get(path, params={"limit": "500"})
     if answer.status_code in (401, 403):
         return dict.fromkeys(TYPES, "no, refused")

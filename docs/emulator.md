@@ -110,7 +110,7 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
   built by `create_adapter` owns its emulator: `aclose()` closes the database file. A caller who builds the emulator
   closes `emulator.db` itself.
 - **Endpoints emulated:** account info (portal id), ticket pipelines, owners, CRM v3 objects (GET, PATCH, POST with
-  associations), batch read, batch archive, search (see below), CRM v4 association lists (paged, 500 per page), GDPR delete, Conversations
+  associations), batch read, batch archive, search (see below), association lists of API version 2026-09 (paged, 500 per page), GDPR delete, Conversations
   thread messages. Routing uses the raw, percent-encoded path.
 - **Search:** filters (EQ, IN, BETWEEN, GT/GTE/LT/LTE, HAS_PROPERTY, NOT_HAS_PROPERTY, CONTAINS_TOKEN as a
   substring match), `query`, one sort rule, paging and `total`. A request over a documented limit gets a 400: 5 filter
@@ -198,6 +198,9 @@ difference. Run the comparison by hand before each release. It creates two marke
 cannot be undone, and the cleanup never deletes a merged ticket), and how late the search shows a change (a time, not
 an answer). These stay open guesses.
 
+**Known, not compared by the command:** for the association list of an object that does not exist, HubSpot answers 200 with
+an empty list, the emulator 404 (seen on 31 December 2026).
+
 ## Review round 1 changes
 
 - Every request of a live run, reads included, waits for the portal check (`GET /account-info/v3/details`);
@@ -205,7 +208,7 @@ an answer). These stay open guesses.
 - Live `base_url` must be `https://api.hubapi.com`; `--set` cannot change harness-owned keys.
 - Seeded tickets carry `hs_pipeline` and `hs_pipeline_stage` from `pipeline_mapping`; no custom properties are
   sent. The emulator now rejects tickets without a pipeline/stage and any `saf_*` property, like HubSpot does.
-- Note lookups and cleanup read associations through the paged CRM v4 endpoint, so tickets with more than
+- Note lookups and cleanup read associations through the paged endpoint of API version 2026-09, so tickets with more than
   200 notes are handled; cleanup warns on tickets it could not list and runs control searches for tickets,
   companies, deals and contacts.
 - `bot_actor_ref` comes from the sandbox config; only a numeric owner id is sent as `hubspot_owner_id`.

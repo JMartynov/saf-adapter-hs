@@ -75,9 +75,9 @@ def test_no_request_writes_or_reads_the_contact(portal: Portal) -> None:
     portal.others(own)
     assert portal.emulator.requests == [
         ("GET", f"/crm/v3/objects/tickets/{own}"),
-        ("GET", f"/crm/v4/objects/contacts/{portal.contact}/associations/tickets"),
+        ("GET", f"/crm/objects/2026-09/contacts/{portal.contact}/associations/tickets"),
         ("POST", "/crm/v3/objects/tickets/batch/read"),
-        ("GET", f"/crm/v4/objects/companies/{portal.company}/associations/tickets"),
+        ("GET", f"/crm/objects/2026-09/companies/{portal.company}/associations/tickets"),
         ("POST", "/crm/v3/objects/tickets/batch/read"),
         ("GET", "/crm/v3/pipelines/tickets"),
     ]

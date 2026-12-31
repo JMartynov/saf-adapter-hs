@@ -53,8 +53,8 @@ _ROUTES: list[tuple[str, re.Pattern[str]]] = [
     ),
     ("gdpr", re.compile(r"^/crm/v3/objects/contacts/gdpr-delete$")),
     (
-        "associations_v4",
-        re.compile(r"^/crm/v4/objects/(?P<type>\w+)/(?P<id>\d+)/associations/(?P<to>\w+)$"),
+        "associations",
+        re.compile(r"^/crm/objects/2026-09/(?P<type>\w+)/(?P<id>\d+)/associations/(?P<to>\w+)$"),
     ),
     ("search", re.compile(r"^/crm/v3/objects/(?P<type>\w+)/search$")),
     ("batch_read", re.compile(r"^/crm/v3/objects/(?P<type>\w+)/batch/read$")),
@@ -679,7 +679,7 @@ class HubSpotEmulator:
         ).fetchone()
         return str(row[0]) if row else None
 
-    def _route_associations_v4(
+    def _route_associations(
         self, request: httpx.Request, body: Any, type: str, id: str, to: str
     ) -> httpx.Response:
         self._row(int(id), type)

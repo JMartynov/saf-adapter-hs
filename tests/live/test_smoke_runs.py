@@ -269,7 +269,7 @@ def test_each_missing_link_is_a_failure(hub: LiveHubSpot, out: Output, link: str
 
     async def unlinked(live: LiveHubSpot, request: httpx.Request) -> httpx.Response | None:
         path = request.url.path
-        if f"/objects/{kind}/" in path and path.endswith(f"/associations/{to}"):
+        if re.search(rf"/{kind}/\d+/associations/{to}$", path):
             return httpx.Response(200, json={"results": []})
         return None
 
