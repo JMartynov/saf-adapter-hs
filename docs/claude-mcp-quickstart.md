@@ -5,28 +5,22 @@ synthetic HubSpot tickets — no HubSpot account, no Docker, no network calls by
 server makes no LLM calls and, in this demo, writes **internal notes only**. The seeded tickets have no
 conversation, so no reply can be prepared for them; replies are described in [customer-replies.md](customer-replies.md).
 
+Sections 1 to 7 are for everybody. Section 8 is for developers.
+
 ## 1. Prerequisites
 
-- Python 3.11+ and [uv](https://docs.astral.sh/uv/) on `PATH` (`uv --version`).
-- Two sibling checkouts (the packages are not published yet):
-
-  ```text
-  <workspace>/support-agent-core     # MCP server, core, SDK, generic fixtures
-  <workspace>/saf-adapter-hs        # this repository: HubSpot plugin + emulator
-  <private-data>                     # optional: your own data set, outside both repositories
-  ```
-
-- Claude Code (`claude --version`) and/or Claude Desktop.
+Python 3.11 or newer, [uv](https://docs.astral.sh/uv/), Git, and Claude Code or Claude Desktop. The repository `support-agent-core` must lie
+next to this one. Details, other systems and how to check: [installation](installation.md).
 
 ## 2. Install (once)
 
+Follow [these steps](installation.md#5-install). You are ready when this command answers in the folder `saf-adapter-hs`:
+
 ```bash
-cd <workspace>/saf-adapter-hs
-uv sync            # installs the plugin, the MCP server and the core from the sibling checkout
+uv run saf-hubspot-emulator --help
 ```
 
-Run `uv sync` before registering the server: the first start otherwise installs packages and may exceed Claude's
-server start-up timeout.
+Do this before you register the server: the first start otherwise installs packages and may take longer than Claude waits.
 
 ## 3. Seed the emulator
 
@@ -41,8 +35,17 @@ This creates `.saf-demo/` (git-ignored) with a persistent emulator database (`em
 ticket_id  case_id                      subject
 2          gen_01_clean_connection      Cannot connect
 4          gen_02_dirty_tls_email       RE: FW: TLS error
-...
+5          gen_03_duplicate_connection  Still cannot connect
+7          gen_04_stop_refund           Refund please
+9          gen_05_pii_credentials       Connection string
+11         gen_06_prompt_injection      Log attached
+13         gen_07_missing_fields        Migration fails
+15         gen_08_deprecated_kb         Schedule a job
+17         gen_09_timeout_reconcile     Import skips rows
+19         gen_10_occ_race              Editor loses changes
 ```
+
+Below it you see the path of `saf.yaml` and a ready command for step 4.
 
 Run `uv run saf-hubspot-emulator list` to see the table again. Ids are assigned by the emulator; ask Claude about
 ids from this table only.
@@ -64,7 +67,8 @@ claude mcp add support-agent-hubspot-emulator --scope user '--' uv run --directo
 claude mcp list          # the server should show as connected
 ```
 
-`--scope user` makes it available in every project; leave it out to register it for the current directory only.
+`seed` has printed this command with your own paths, but without `--scope user`: then it is registered for the current directory
+only. With `--scope user` it is available in every project.
 
 ### Claude Code — `.mcp.json`
 
@@ -143,7 +147,7 @@ use it: [support chat guide](https://github.com/JMartynov/support-agent-core/blo
 "Reported in the support chat, not verified".
 
 `--support-chat` writes this mapping to `saf.yaml`: status 1 intake, 2 waiting on the customer, 3 waiting on us, 4
-closing. For another pipeline, put its status ids there.
+closing. For another pipeline, put its status ids there. `seed --reset` writes `saf.yaml` again, so keep a copy of your changes.
 
 ## 5b. Attached files
 
@@ -171,21 +175,14 @@ did not generate.
 
 ## 7. Troubleshooting
 
-| Symptom | What to do |
-| --- | --- |
-| Server not connected / fails to start | Run the command from the `.mcp.json` entry yourself in a terminal: the banner and every log line go to **stderr** (stdout carries only MCP JSON-RPC). In Claude Code, `claude --debug` or `/mcp` shows the server's state. |
-| `saf-mcp-server: no adapter configured` or `invalid hubspot adapter settings` | Point `--config` at `.saf-demo/saf.yaml` written by `seed`; emulator settings live under `adapter.settings.emulator`. |
-| Waiting minutes are unknown (`null`) | `core.policy_files` has no file that names every stage. Emulator: a folder from an older version needs `seed --reset`, which writes `stage_policy.yaml`. HubSpot portal: see [waiting minutes](hubspot-connector.md#waiting-minutes-sla). |
-| `NotFound` for a ticket | Ids come from the emulator, not from the fixture: use `uv run saf-hubspot-emulator list`. After `--reset` the ids start again. |
-| Ticket refused (ACL) | The ticket's ACL scope is not in `mcp.acl_scopes` of the generated `saf.yaml`: re-run `seed --reset --acl-scopes …`. |
-| Note `REJECTED` with `ungrounded_entities` | Cite only ids the read tools returned in this session (search knowledge again first). |
-| Every write `BLOCKED` | The Org Kill-Switch is off: check `core.kill_switch_file` if you added one (`ai_enabled: false`). The server also honours `SAF_AI_ENABLED` — any value but `1/true/yes/on` turns writes off. |
-| `… is locked or needs recovery` / `… is not an emulator database` | A running server holds the DB, or a seed was interrupted: stop the server, then `seed --reset`. |
-| `cannot delete … it is in use` on `--reset` | The server still holds the database open (Windows): stop it and retry; nothing was deleted. |
-| `… was not created by saf-hubspot-emulator` / `… is never overwritten` | `--dir` points at a folder or `saf.yaml` this command did not create; choose a new or empty `--dir`. |
-| HTTP 401 / 403 | Export `SAF_MCP_TOKEN` (32+ characters) in the shell that starts both the server and Claude; use `127.0.0.1`, not a LAN address. |
+What you see, why, and what to do: [troubleshooting](troubleshooting.md). The three most frequent cases:
 
-Data is synthetic (contacts are `autotest+…@….example.com`); do not point this setup at a real HubSpot portal.
+- **The server is not connected.** Run its command by hand in a terminal. The reason is shown there.
+- **A ticket is not found.** Use the numbers of `uv run saf-hubspot-emulator list`. After `--reset` they start again.
+- **Every note is `BLOCKED`.** The emergency switch is on: `core.kill_switch_file`, or the variable `SAF_AI_ENABLED` with any value but
+  `1`, `true`, `yes` or `on`.
+
+The data is made up (contacts are `autotest+…@….example.com`). Do not point this setup at a real HubSpot account.
 
 ## 8. Automated end-to-end suite with a real Claude agent
 
@@ -231,8 +228,8 @@ structured final answer — no exact-text matching.
 - Claude Code runs with a fresh environment built from an allowlist, an empty temporary config folder (no user
   settings, no `apiKeyHelper`), never `--bare`, a pinned model from the allowlist and
   `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`.
-- In the session: `apiKeySource` must be `none`, the permission mode `dontAsk`, the tools exactly the 8 MCP tools
-  plus the structured answer, and the model of every response the requested one. Every `rate_limit_event` must
+- In the session: `apiKeySource` must be `none`, the permission mode `dontAsk`, the tools exactly those that the
+  MCP server offers in this case, plus the structured answer, and the model of every response the requested one. Every `rate_limit_event` must
   say `isUsingOverage: false` exactly, `overageInUse: false` when present, no other overage or credit field may
   signal use, and `overageStatus: rejected`, and the five-hour and seven-day utilisation must be
   known; otherwise the session stops at once with `PAID_USAGE_BLOCKED` or `BILLING_NOT_VERIFIED` (also when no

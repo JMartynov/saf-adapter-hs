@@ -75,26 +75,8 @@ creates no conversation thread.
 
 ## Settings
 
-Keys of `adapter.settings` (`HubSpotSettings`, unknown keys are refused). The emulator's own keys are nested under
-`emulator:`.
-
-| Key | Meaning |
-| --- | --- |
-| `mode` | `emulator` or `live` |
-| `emulator.data_file` / `emulator.data_db` | Emulator data source (at most one). `data_file` loads JSONL fixtures into memory on every start (writes are lost on exit); `data_db` is a persistent SQLite file, e.g. one created by `saf-hubspot-emulator seed` |
-| `emulator.crm_file` | CRM graph JSONL for `data_file` mode |
-| `emulator.knowledge_file` | Knowledge articles of the emulated portal (JSONL) |
-| `emulator.portal_id` | Portal id that the emulator reports, default `1000001` |
-| `emulator.faults` | Run-wide fault list |
-| `knowledge_file` / `templates_file` | Exported knowledge articles / snippets (JSONL) |
-| `acl_scope_property` | Ticket property with the ACL scope; the emulator seed uses `saf_acl_scope` |
-| `attachment_names_enabled` | Read name, type and size of attachments; default `false` ([connector notes](hubspot-connector.md)) |
-| `attachment_downloads_enabled` | Download an attachment when the core asks for one; default `false` ([connector notes](hubspot-connector.md)) |
-| `token_env` | Live only: name of the env var holding the Private App token |
-| `sandbox_config` | Live only: path to `hubspot_sandbox.yaml` |
-| `customer_replies` | Optional: turns the customer-reply capability on; see [customer-replies.md](customer-replies.md) |
-
-Relative paths are resolved against the working directory of the process.
+All settings, also those of the emulator (`emulator:`), are in [configuration.md](configuration.md#emulator). The seeded demo uses the
+ticket property `saf_acl_scope` for the group that may see a ticket.
 
 ## Persistent emulator for Claude + MCP
 
@@ -164,7 +146,7 @@ See [claude-mcp-quickstart.md](claude-mcp-quickstart.md).
     tagged objects, then clears the manifest.
   - Live guard: needs `--allow-live-sandbox`; placeholder or empty portal lists fail closed; the portal id from
     `/account-info/v3/details` must be allowed and not forbidden, before the first write.
-- **Measured:** the generic suite (19 cases) runs `ticket-sim all` in about 0.5 s on a
+- **Measured:** the generic suite (10 cases today) runs `ticket-sim all` in about 0.5 s on a
   developer laptop.
 
 ## Comparison with HubSpot
@@ -178,8 +160,8 @@ uv run python scripts/smoke.py compare --backend live --allow-live-sandbox --all
 
 **First run against a test portal: 31 December 2026.** One of 41 answers differed: HubSpot refuses a search text with more than 200
 characters, although its documents allow 3,000. The emulator now does the same, and a second run found no
-difference. Run the comparison by hand before each release. It creates two marked tickets and one note and deletes them; guards and cleanup are those of the
-[smoke tests](smoke-tests.md).
+difference. Run the comparison by hand before each release. It creates two marked tickets and one note and deletes them; guards and cleanup
+are those of the [smoke tests](smoke-tests.md).
 
 | Question | Compared |
 | --- | --- |

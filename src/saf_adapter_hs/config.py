@@ -48,7 +48,9 @@ class AssociationTypeIds(BaseModel):
     ticket_to_contact: str | None = None
     ticket_to_company: str | None = None
     ticket_to_deal: str | None = None
-    note_to_ticket: str | None = None
+    #: HubSpot's own number, from its list "Association type ID values". The setup program asks for
+    #: no numbers, and without this one no note could be written.
+    note_to_ticket: str | None = "228"
     email_to_ticket: str | None = None
     contact_to_company: str | None = None
     deal_to_company: str | None = None
