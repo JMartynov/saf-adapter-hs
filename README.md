@@ -13,7 +13,9 @@ with Python 3.15 are ready, but have not run yet.
 
 ## Quick start
 
-Download the files of the newest [core release](https://github.com/JMartynov/support-agent-core/releases) and the `.whl` file
+> **There is no release yet.** Until then, run it from the source: [Claude with the emulator](docs/claude-mcp-quickstart.md).
+
+With a release: download the files of the newest [core release](https://github.com/JMartynov/support-agent-core/releases) and the `.whl` file
 of this repository's [release](https://github.com/JMartynov/saf-adapter-hs/releases) into one new folder. Then follow the
 [quick start of the core](https://github.com/JMartynov/support-agent-core#quick-start). It uses made-up tickets on your own
 computer. Install only from these files: the package names are not on PyPI.
