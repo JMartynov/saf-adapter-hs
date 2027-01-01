@@ -26,22 +26,18 @@ A ticket created through the API probably has no thread [unverified]. The adapte
 **Test tickets that need a reply must therefore be created by a real intake** (chat, or an e-mail to the connected
 inbox), not through the CRM API.
 
-Other refusals: `several_threads`, `thread_not_open`, `channel_not_allowed`, `no_customer_message`,
-`sender_not_unique`, `recipient_unknown`, `recipient_not_ticket_contact`, `conversation_too_long`, `different_portal`,
-`portal_unknown`, `not_a_test_target`, `message_not_readable` (cut or only formatted text, or an e-mail or note that HubSpot does not return or returns empty), `hold_property_unknown`.
+What each refusal means: [errors](errors.md#a-reply-or-a-ticket-change-is-refused). The others are `several_threads`, `thread_not_open`,
+`channel_not_allowed`, `no_customer_message`, `sender_not_unique`, `recipient_unknown`, `recipient_not_ticket_contact`,
+`conversation_too_long`, `different_portal`, `portal_unknown`, `not_a_test_target`, `message_not_readable` (cut or only formatted text, or
+an e-mail or note that HubSpot does not return or returns empty), `hold_property_unknown`, `recipient_changed`, `approval_expired`.
 
 The reply goes to one person: the writer of the newest customer message, who must be the contact of the ticket.
 
 ## Settings (`adapter.settings.customer_replies`)
 
-| Key | Meaning |
-| --- | --- |
-| `sender_actor_id` | Required. HubSpot user the message is sent as: `A-<user id>` |
-| `hold_property` | Required. Ticket property that marks a legal or billing hold, for example a custom checkbox. HubSpot has no built-in one. It also counts when a ticket is read: see [A ticket on hold](#a-ticket-on-hold) |
-| `no_hold_values` | Values that mean "no hold", besides empty; default `["false"]`. **Any other value is a hold** |
-| `token_env` | Live: variable with the **sending** token, default `HUBSPOT_REPLY_TOKEN`; must differ from `settings.token_env`, which can be neither this default name nor `HUBSPOT_CHANGE_TOKEN`. Read only when a reply is sent |
-| `channel_ids` | `"1000"` (live chat) and `"1002"` (e-mail); default both |
-| `test_recipients` | Delivery identifiers (e-mail address or chat visitor id) replies may reach while the core setting `test_targets_only` is on (the core accepts nothing else), and always for the scripted approver; default none |
+Every setting is in [configuration.md](configuration.md#customer_replies). Two are required: `sender_actor_id`, the HubSpot user who sends,
+and `hold_property`, the ticket property for a legal or billing hold. `test_recipients` lists who may get a reply. It counts while the core
+setting `test_targets_only` is on (the core accepts nothing else), and always for the scripted approver.
 
 ### A ticket on hold
 
@@ -104,8 +100,8 @@ that covers every request.
 
 1. Look for the same reply (thread, sender, text hash, position). 2. Read ticket, thread, messages, notes and e-mails
 again and compare them with the approval. 3. Read the ticket version. 4. **Read the messages again; this is the last
-request before the POST.** Then compare the end of the approval with the clock. 5. One POST. 6. Read back: delivery state, changed text, and a message that crossed ours
-(`somebody_wrote_meanwhile`).
+request before the POST.** Then compare the end of the approval with the clock. 5. One POST. 6. Read back: delivery state, changed text, and
+a message that crossed ours (`somebody_wrote_meanwhile`).
 
 Between steps 4 and 5 a new customer message is not noticed beforehand. A thread longer than 100 messages needs several
 requests for step 4, which makes that window longer. `get_ticket_bundle` and notes work on threads of any length and
@@ -164,7 +160,7 @@ A **second** private app (or equivalent access token) in the test portal, used o
 the variable named in `token_env` (default `HUBSPOT_REPLY_TOKEN`), set by a person in the approver's terminal.
 The adapter names this variable to the core, and the MCP server of a core with adapter API 1.4 does not start when it is set.
 
-**Smallest rights of each token.** This is the only list; other pages point here.
+**What was checked of each token.** The full list of rights to tick is in [configuration.md](configuration.md#keys-and-their-rights).
 
 | Token | Scopes | Used for | Checked on the test portal on 2026-12-30 |
 | --- | --- | --- | --- |
@@ -172,8 +168,8 @@ The adapter names this variable to the core, and the MCP server of a core with a
 | Sending (`customer_replies.token_env`) | `conversations.write` (documented for sending) | The POST, and `GET /account-info/v3/details` to compare the portal | Sending not refused, changing a ticket refused (403) |
 | Changing (`field_changes.token_env`) | `crm.objects.tickets.write` (documented) | Changes of a ticket that a person approved | No such key exists yet |
 
-The check is `scripts/smoke.py rights` ([command](smoke-tests.md#live-test-portal)). It proves the difference: with the same invalid request, a
-key with the right gets an answer about the content, and one without it gets 403. A third key, which only reads tickets, was
+The check is `scripts/smoke.py rights` ([command](smoke-tests.md#live-test-portal)). It proves the difference: with the same invalid
+request, a key with the right gets an answer about the content, and one without it gets 403. A third key, which only reads tickets, was
 refused both.
 
 **So sending is separated on the test portal, and changing tickets is not.** For notes, HubSpot lists `crm.objects.contacts.write`

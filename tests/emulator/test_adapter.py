@@ -167,6 +167,36 @@ def test_tc_05_06_idempotent_note(wired: Wired) -> None:
 # -------------------------------------------------------------------------
 
 
+def test_a_note_is_written_with_only_the_settings_of_the_setup_program(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The setup stores the mode, the name of the key and the account, and no numbers of links."""
+    emulator, real = HubSpotEmulator(portal_id="1000001"), httpx.AsyncClient
+
+    sent: list[str] = []
+
+    async def keep(request: httpx.Request) -> None:
+        sent.append(request.content.decode())
+
+    def client(**given: Any) -> httpx.AsyncClient:
+        hooks = {"request": [keep]}
+        return real(**{"transport": emulator.transport(), "event_hooks": hooks, **given})
+
+    monkeypatch.setattr("saf_adapter_hs.adapter.httpx.AsyncClient", client)
+    monkeypatch.setenv("HUBSPOT_SANDBOX_TOKEN", "pat-eu1-fake-0000-not-a-real-key")
+    ticket = str(emulator.create("tickets", {"subject": "No access"}))
+    stored = {"mode": "live", "token_env": "HUBSPOT_SANDBOX_TOKEN", "test_account_id": "1000001"}
+
+    async def write() -> Any:
+        adapter = create_adapter(stored)
+        written = await adapter.add_internal_note(ticket, "A note.", "saf-" + "a" * 32)
+        return written, await adapter.find_note_by_correlation_id(ticket, "saf-" + "a" * 32)
+
+    written, found = run(write())
+    assert written.ok and found.note_id == written.note_id
+    assert sum('"associationTypeId":228' in body.replace(" ", "") for body in sent) == 1
+
+
 def test_tc_05_07_timeout_is_reconciled_not_retried() -> None:
     w = wire()
     ticket = w.ticket("mini_04_timeout")

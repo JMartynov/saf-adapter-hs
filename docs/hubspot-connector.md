@@ -88,7 +88,7 @@ pipeline_mapping:
     ticket_to_contact: "<VERIFY_IN_PORTAL>"   # e.g. a standard HubSpot-defined ID
     ticket_to_company: "<VERIFY_IN_PORTAL>"
     ticket_to_deal: "<VERIFY_IN_PORTAL>"
-    note_to_ticket: "<VERIFY_IN_PORTAL>"
+    note_to_ticket: "228"                     # HubSpot's own number, also the default
 rate_limit:
   requests_per_window: 50
   window_sec: 10
@@ -127,23 +127,7 @@ bot_actor_ref: "<PRIVATE_APP_OWNER_OR_BOT_REF>"
 
 ## Settings
 
-Keys of `adapter.settings` (`HubSpotSettings` in `config.py`). The names are final; an unknown name is refused.
-[emulator.md](emulator.md#settings) explains mode, data, token and the switches. The others:
-
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `bot_actor_ref` | from `sandbox_config` | Owner id of the agent's notes, see "Changing `bot_actor_ref`" below |
-| `conversations_enabled` | `false` | Read the messages of the ticket's conversations. While this and customer replies are off, a ticket **with** a conversation goes to a person, see "Incomplete tickets" below |
-| `conversation_thread_property` | `hs_conversations_originating_thread_id` | Ticket property with the conversation's id. Verify it in the portal |
-| `customer_fields` | empty | See [Form fields](#form-fields) |
-| `field_changes` | off | See [Ticket changes after an approval](#ticket-changes-after-an-approval-off-by-default) |
-| `context_provider` | none | `module:function` that adds facts about the customer |
-| `rate_limit` | from `sandbox_config`, else 80 requests in 10 seconds | How many requests each client starts in a time window (`requests_per_window`, `window_sec`), and how many run at the same time (`max_concurrent_requests`). See "Pace of the requests" below |
-| `reconcile_window_sec` | 180 | How long the core looks for a note whose outcome is unknown |
-| `timeout_sec`, `get_max_attempts`, `max_retry_wait_sec` | 15, 3, 10 | Longest wait for the connection and for each piece of an answer; the whole request ends 40 seconds later at the latest. How often and after what longest wait a read is repeated. Writes are never repeated |
-| `base_url` | `https://api.hubapi.com` | Live mode accepts no other address |
-| `test_account_id` | none | The number of the only account that may be used. Before the first request of any kind, also a read, HubSpot has to confirm that the key belongs to it and that it is a test account. The setup program sets it |
-| `ca_file` | none | A file (`.pem`) with one more certificate authority, for a company that reads HTTPS traffic |
+Every setting with its default is in [configuration.md](configuration.md). The names are final; an unknown name is refused.
 
 ## Versions of HubSpot's API
 
