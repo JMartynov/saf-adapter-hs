@@ -13,7 +13,9 @@ with Python 3.15 are ready, but have not run yet.
 
 ## Quick start
 
-Download the files of the newest [core release](https://github.com/JMartynov/support-agent-core/releases) and the `.whl` file
+> **There is no release yet.** Until then, run it from the source: [Claude with the emulator](docs/claude-mcp-quickstart.md).
+
+With a release: download the files of the newest [core release](https://github.com/JMartynov/support-agent-core/releases) and the `.whl` file
 of this repository's [release](https://github.com/JMartynov/saf-adapter-hs/releases) into one new folder. Then follow the
 [quick start of the core](https://github.com/JMartynov/support-agent-core#quick-start). It uses made-up tickets on your own
 computer. Install only from these files: the package names are not on PyPI.
@@ -111,7 +113,12 @@ osTicket is a trademark of Enhancesoft; HubSpot is a trademark of HubSpot, Inc. 
 used only to say what this software works with. This is an independent project: it is not authorized, endorsed or sponsored
 by these companies, nor affiliated with them.
 
-Free, non-commercial open-source software, provided "as is", without warranty. To the extent permitted by law, the authors are
-not liable for damages arising from its use.
+This software is given away free of charge, as is and without warranty. The [licence](LICENSE) applies; this text does not limit
+the rights that it grants. No support, updates or availability are promised.
 
-Anyone may use, change and share it under the MIT licence, privately or in a company, free of charge.
+The software is made for work with AI. Results can be wrong, incomplete or unsafe and need review by a person before use. It
+is not designed for emergencies or for medical, legal, financial or other high-risk decisions. You choose which data goes to an
+AI provider.
+You are responsible for data protection, your accounts and the terms of the connected services.
+
+Anyone may use, change and share it under the MIT licence, privately or in a company.
